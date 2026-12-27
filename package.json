@@ -27,7 +27,6 @@
     "@fontsource-variable/hanken-grotesk": "^6.0.0",
     "@fontsource/caprasimo": "^6.0.0",
     "@fontsource/mr-dafoe": "^6.0.0",
-    "@fontsource/special-elite": "^6.0.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
     "drizzle-orm": "0.45.4",

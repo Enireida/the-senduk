@@ -140,7 +140,8 @@ Signature is HMAC-SHA256 over `timestamp.rawBody`, with a 5 minute tolerance. An
 
 The founder replaced the first look on 2026-12-27 with an old market stall: paper ground, framed photos, cardboard price tags, sewn labels, torn receipts and an airmail envelope for the address. The brand name is The Senduk.
 
-- Fonts: Caprasimo for headings and prices, Hanken Grotesk for reading, Special Elite for small details, Mr Dafoe for short script lines.
+- Fonts: Caprasimo for headings, Hanken Grotesk for reading and prices, Mr Dafoe for short script lines.
+- Simplified on the founder's request (2026-12-27): white page, plain bold price under the photo. Cardboard, torn paper, hangers, tape measure and the typewriter font are gone; anything above that mentions them no longer applies.
 - One light look on purpose. There is no dark version.
 - Only our own demo and shop pictures are toned like old film. Members' photos keep their true colours.
 

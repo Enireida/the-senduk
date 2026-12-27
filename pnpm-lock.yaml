@@ -17,9 +17,6 @@ importers:
       '@fontsource/mr-dafoe':
         specifier: ^6.0.0
         version: 6.0.0
-      '@fontsource/special-elite':
-        specifier: ^6.0.0
-        version: 6.0.0
       '@supabase/ssr':
         specifier: 0.12.7
         version: 0.12.7(@supabase/supabase-js@2.121.0)
@@ -767,9 +764,6 @@ packages:
 
   '@fontsource/mr-dafoe@6.0.0':
     resolution: {integrity: sha512-eqV9+ejdMkwMMQYqqT5pBaGC0ozjGUwL8UUrsl9/aquDZ7pAwov3AnrFuM3j8kVERmQSeL2QkoPmP5Spghw4LA==}
-
-  '@fontsource/special-elite@6.0.0':
-    resolution: {integrity: sha512-zM5+OO+f9zuxMZytiAk1fw0y+te/p+6Og3bQiYke7uu0MPTk6tLYgWmz/O/m+3Mta4QBPNC/l31uWikzIzueMg==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -3947,8 +3941,6 @@ snapshots:
   '@fontsource/caprasimo@6.0.0': {}
 
   '@fontsource/mr-dafoe@6.0.0': {}
-
-  '@fontsource/special-elite@6.0.0': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 

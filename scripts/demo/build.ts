@@ -78,6 +78,7 @@ const others = await sql`select id from listings where status in ('reserved', 's
 const sellers = await sql`select username from profiles`, categories = await sql<{ slug: string }[]>`select slug from categories`, synonyms = await sql<{ word: string; group: string }[]>`select word, "group" from search_synonyms`;
 await sql.end();
 
+if (!rows.length) rmSync(join(OUT, 'seed'), { recursive: true });
 const cards = new Map<string, string>(), searchPage = await get('/kerko');
 for (let page = 1; cards.size < rows.length; page++) {
   const before = cards.size;
