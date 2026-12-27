@@ -1,0 +1,2 @@
+ALTER TABLE "categories" ADD COLUMN "size_system" text;--> statement-breakpoint
+CREATE UNIQUE INDEX "reports_one_open" ON "reports" USING btree ("reporter_id","listing_id") WHERE "reports"."handled_at" is null;

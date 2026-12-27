@@ -17,4 +17,4 @@ export async function proxy(request: NextRequest) {
   for (const [list, extra] of fresh) { list.forEach(c => response.cookies.set(c.name, c.value, c.options)); Object.entries(extra ?? {}).forEach(([k, v]) => response.headers.set(k, v)); }
   return response;
 }
-export const config = { matcher: '/((?!api|_next|_vercel|.*\\..*).*)' };
+export const config = { matcher: ['/((?!api|_next|_vercel|.*\\..*).*)', '/profili/:path*', '/en/member/:path*'] /* usernames may contain a dot */ };

@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { latestListings } from '@/modules/catalog/application/latest-listings';
+import { latestListings } from '@/modules/catalog/application/read-listings';
 import { ListingCard } from '@/modules/catalog/ui/listing-card';
 import { currentUser } from '@/modules/identity';
 import { systemDb } from '@/shared/db/server';
@@ -15,6 +15,6 @@ export default async function Home() {
       <div className="flex grow flex-col items-start justify-center gap-5 p-6 lg:p-10"><h1 className="max-w-[11ch] text-[clamp(2.6rem,5vw,4.25rem)] font-extrabold">{t('title')}</h1><p className="max-w-[38ch] text-lg">{t('text')}</p><Link href="/sell" className={buttonClass('accent')}>{t('cta')}</Link></div><WovenBand className="h-8" />
     </section>
     <h2 className="col-span-2 -mb-3 text-2xl md:sr-only">{t('latest')}</h2>
-    {items.length ? items.map((l, i) => <ListingCard key={l.id} listing={l} priority={i < 2} />) : <div className="col-span-2"><EmptyState title={t('emptyTitle')} text={t('emptyText')} /></div>}
+    {items.length ? items.map((l, i) => <ListingCard key={l.id} listing={l} preload={i < 2} />) : <div className="col-span-2"><EmptyState title={t('emptyTitle')} text={t('emptyText')} /></div>}
   </div>;
 }

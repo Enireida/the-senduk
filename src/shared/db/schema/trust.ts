@@ -22,7 +22,7 @@ export const reviews = pgTable('reviews', {
 export const reports = pgTable('reports', {
   id: id(), reporterId: uuid('reporter_id').notNull().references(() => users.id), listingId: uuid('listing_id').references(() => listings.id), userId: uuid('user_id').references(() => users.id),
   reason: text('reason').notNull(), details: text('details').notNull().default(''), handledAt: at('handled_at'), createdAt: createdAt()
-}, t => [index('reports_open_idx').on(t.createdAt).where(sql`${t.handledAt} is null`), check('reports_has_target', sql`num_nonnulls(${t.listingId}, ${t.userId}) = 1`)]);
+}, t => [uniqueIndex('reports_one_open').on(t.reporterId, t.listingId).where(sql`${t.handledAt} is null`), index('reports_open_idx').on(t.createdAt).where(sql`${t.handledAt} is null`), check('reports_has_target', sql`num_nonnulls(${t.listingId}, ${t.userId}) = 1`)]);
 export const moderationActions = pgTable('moderation_actions', {
   id: id(), actorId: uuid('actor_id').notNull().references(() => users.id), reportId: uuid('report_id').references(() => reports.id), listingId: uuid('listing_id').references(() => listings.id), userId: uuid('user_id').references(() => users.id),
   action: text('action').notNull(), reason: text('reason').notNull(), appeal: text('appeal'), appealDecidedAt: at('appeal_decided_at'), createdAt: createdAt()

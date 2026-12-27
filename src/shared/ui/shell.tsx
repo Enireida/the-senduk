@@ -1,5 +1,6 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
+import { useParams } from 'next/navigation';
 import { Link, usePathname } from '@/i18n/navigation';
 import { Logo } from './brand-marks';
 import { buttonClass } from './button-class';
@@ -25,7 +26,8 @@ export function TabBar() {
   </ul></nav>;
 }
 export function SiteFooter() {
-  const t = useTranslations('Footer'), locale = useLocale(), path = usePathname(), other = locale === 'sq' ? 'en' : 'sq';
+  const t = useTranslations('Footer'), locale = useLocale(), path = usePathname(), params = useParams(), other = locale === 'sq' ? 'en' : 'sq';
   return <footer className="border-t border-line"><div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-8 text-sm text-muted sm:px-6 lg:px-8"><p>{t('line')}</p>
-    <Link href={path} locale={other} hrefLang={other} lang={other} className="font-semibold text-ink underline underline-offset-4">{other === 'en' ? 'English' : 'Shqip'}</Link></div></footer>;
+    {/* @ts-expect-error The route and its params always belong together here, which the types cannot know. */}
+    <Link href={{ pathname: path, params }} locale={other} hrefLang={other} lang={other} className="font-semibold text-ink underline underline-offset-4">{other === 'en' ? 'English' : 'Shqip'}</Link></div></footer>;
 }

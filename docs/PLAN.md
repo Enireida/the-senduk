@@ -35,7 +35,7 @@ Browser / PWA ---- Next.js (pages, server actions, webhooks) ---- PostgreSQL
 - **Dependency direction:** UI -> application -> domain. Infrastructure implements interfaces owned by the application layer. A lint rule blocks imports into another module except through its `index.ts`.
 - **Transactions:** a use case changes state, writes its event and its outbox rows in one transaction. Provider calls happen only in the worker or before the transaction, never while rows are locked.
 - **Row-level security:** Drizzle normally connects with a role that can bypass RLS, which would make the policies decorative. User requests will therefore run in a transaction that switches to a restricted role and sets the user's claims. Worker and staff code use a separate, named connection. Both paths are tested.
-- **Uploads:** the browser sends files to private storage with a signed URL. The worker checks the real file type, strips metadata, creates sizes, then publishes. A listing cannot go live with unprocessed photos.
+- **Uploads:** the browser shrinks each photo and posts it to our server, which checks the real file type, strips metadata, creates sizes and only then stores it (changed in phase 2; the plan was a signed URL and a worker, see OPEN_QUESTIONS). A listing cannot go live with unprocessed photos.
 - **Jobs:** outbox rows are claimed with `FOR UPDATE SKIP LOCKED`, retried with growing delays, then marked dead and shown in admin. Every handler is idempotent.
 - **Scheduler:** Vercel Hobby cannot run a schedule every minute [V]. Proposal: `pg_cron` in Supabase calls the worker, so we do not depend on the Vercel plan. To be proven in phase 1.
 - **Search:** Postgres with `unaccent`, `pg_trgm` and a synonym table, behind `SearchService`.

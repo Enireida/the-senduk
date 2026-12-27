@@ -47,3 +47,14 @@ Reservation 30 minutes; dispatch deadline 3 days for COD and 2 for card; fee rou
 - **Terms and privacy pages** do not exist, although registration asks for acceptance. Needed, reviewed by a lawyer, before any real user.
 - **Albanian text** needs the founder's review.
 - **Windows with Avast and McAfee:** several bundled Chromium shells at once froze loopback traffic, so local browser tests use Edge.
+
+## Left open by phase 2
+
+- **Photo storage is `MOCK`** (files on disk). The Supabase Storage adapter waits for the project; `STORAGE_PROVIDER=none` elsewhere, where upload answers "not active yet".
+- **Changed from the plan:** photos are processed during the upload request, not by a worker after a signed upload. The browser shrinks them first, so they stay under the host's body limit. Simpler, and no photo is ever stored unprocessed. Revisit if uploads get slow.
+- **HEIC:** iPhone photos opened in a browser that cannot decode HEIC are refused with a message. Safari can decode them. Not tested on a real iPhone.
+- **Moderation is closed outside local and test** until staff have MFA. A second person's review, appeals and suspending members are phase 6.
+- **Contact details** (phone, email, link) in a listing block publishing. This is our own rule: does the founder want it?
+- **Prohibited items:** the list needs the founder and a lawyer. Nothing checks photos automatically.
+- **Profile picture** is not built. Reviews on the profile come with phase 6.
+- **Old removed or hidden items** keep their photos in storage. A retention period is needed (Law 124/2024).

@@ -20,6 +20,7 @@ const kinds = [
   { slug: 'occasion-bags', art: 'bag', titles: ['Çantë dore për mbrëmje', 'Çantë e vogël me zinxhir'], size: 'one', price: [900, 4500], parcel: 'small' },
   { slug: 'shawls', art: 'shawl', titles: ['Shall i endur me dorë', 'Mantel i lehtë për mbrëmje'], size: 'one', price: [800, 4000], parcel: 'small' }
 ] as const;
+const measures: Record<string, [string, number, number][]> = { gowns: [['bust', 80, 110], ['waist', 62, 92], ['length', 110, 160]], bridal: [['bust', 80, 110], ['waist', 62, 92], ['length', 140, 170]], suits: [['chest', 92, 120], ['sleeve', 60, 68]], 'occasion-shoes': [['heel', 4, 11]], 'occasion-bags': [['width', 18, 32]], shawls: [['length', 150, 210]] };
 /** Same data on every machine. */
 const uid = (key: string) => { const h = createHash('sha256').update(key).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`; };
 const rnd = (key: string, n: number) => parseInt(createHash('sha256').update('r' + key).digest('hex').slice(0, 8), 16) % n;
@@ -34,11 +35,12 @@ export async function seed(db: Database) {
     const rows = Array.from({ length: 300 }, (_, i) => {
       const k = kinds[[0, 2, 3, 0, 1, 4, 0, 5][i % 8]!]!, fit = sizes.filter(z => z.system === k.size), [low, high] = k.price;
       const status = i < 32 ? 'active' : i % 23 === 0 ? 'draft' : i % 19 === 0 ? 'hidden' : 'active';
-      return { k, row: { id: uid('listing' + i), sellerId: uid('user' + (i % 30)), status: status as 'active' | 'draft' | 'hidden', title: k.titles[rnd('t' + i, k.titles.length)]!, description: 'I veshur pak dhe i ruajtur me kujdes. Përmasat i gjen më poshtë.', categoryId: cats.find(c => c.slug === k.slug)!.id, sizeId: fit[rnd('s' + i, fit.length)]!.id, condition: (['new_with_tags', 'new_without_tags', 'very_good'] as const)[rnd('c' + i, 3)]!, colours: [['cherry', 'blue', 'yellow', 'green'][i % 4]!], price: low + Math.floor(rnd('p' + i, high - low) / 100) * 100, parcelSize: k.parcel, city: towns[(i % 30) % towns.length]!, publishedAt: status === 'draft' ? null : ago(i < 32 ? 400 + i : i / 2) } };
+      return { k, row: { id: uid('listing' + i), sellerId: uid('user' + (i % 30)), status: status as 'active' | 'draft' | 'hidden', title: k.titles[rnd('t' + i, k.titles.length)]!, description: 'I veshur pak dhe i ruajtur me kujdes. Përmasat i gjen më poshtë.', measurements: Object.fromEntries((measures[k.slug] ?? []).map(([key, from, to]) => [key, from + rnd(key + i, to - from)])), material: ['Saten', 'Pambuk', 'Mëndafsh', null][rnd('m' + i, 4)], categoryId: cats.find(c => c.slug === k.slug)!.id, sizeId: fit[rnd('s' + i, fit.length)]!.id, condition: (['new_with_tags', 'new_without_tags', 'very_good'] as const)[rnd('c' + i, 3)]!, colours: [['cherry', 'blue', 'yellow', 'green'][i % 4]!], price: low + Math.floor(rnd('p' + i, high - low) / 100) * 100, parcelSize: k.parcel, city: towns[(i % 30) % towns.length]!, publishedAt: status === 'draft' ? null : ago(i < 32 ? 400 + i : i / 2) } };
     });
     await tx.insert(s.listings).values(rows.map(r => r.row));
     await tx.insert(s.listingPhotos).values(rows.map(({ k, row }, i) => ({ listingId: row.id, path: `/seed/${k.art}-${i % 4}.webp`, width: 900, height: 1200, position: 0, processedAt: new Date() })));
 
+    await tx.insert(s.reports).values([40, 41, 45].map((n, i) => ({ reporterId: uid('user' + ((n + 3) % 30)), listingId: uid('listing' + n), reason: ['counterfeit', 'wrong_info', 'stolen_photos'][i]!, details: i ? '' : 'Etiketa nuk duket origjinale.' })));
     const statuses = s.orderStatus.enumValues, free = new Set<Status>(['EXPIRED', 'CANCELLED', 'RETURNED', 'REFUNDED']);
     for (let i = 0; i < statuses.length * 2; i++) {
       const status = statuses[i % statuses.length]!, item = rows[i]!.row, sellerId = item.sellerId, buyerId = uid('user' + ((i + 7) % 30)), orderId = uid('order' + i), path = [...before[status], status];

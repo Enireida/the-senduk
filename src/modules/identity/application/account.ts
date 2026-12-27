@@ -4,13 +4,13 @@ import { consents, profiles, users } from '@/shared/db/schema';
 import type { Identity } from './ports';
 
 export const TERMS_VERSION = 'draft-1';
-export type Member = { id: string; email: string; username: string; city: string; bio: string; phone: string | null; phoneVerified: boolean; suspended: boolean };
+export type Member = { id: string; email: string; username: string; city: string; bio: string; phone: string | null; phoneVerified: boolean; suspended: boolean; role: (typeof users.$inferSelect)['role'] };
 
 export async function getMember(db: Database, id: string): Promise<Member | null> {
   const [row] = await asUser(db, id, tx => tx.select({ u: users, p: profiles }).from(users).innerJoin(profiles, eq(profiles.userId, users.id)).where(eq(users.id, id)));
   if (!row || row.u.deletedAt) return null;
   const { u, p } = row;
-  return { id: u.id, email: u.email, username: p.username, city: p.city, bio: p.bio, phone: u.phone, phoneVerified: !!u.phoneVerifiedAt, suspended: !!u.suspendedAt };
+  return { id: u.id, email: u.email, username: p.username, city: p.city, bio: p.bio, phone: u.phone, phoneVerified: !!u.phoneVerifiedAt, suspended: !!u.suspendedAt, role: u.role };
 }
 
 const violates = (e: unknown, name: string) => {

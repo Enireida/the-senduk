@@ -22,6 +22,20 @@
       "when": 1798358993101,
       "tag": "0002_reference_data",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798363136351,
+      "tag": "0003_listings",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798363140057,
+      "tag": "0004_listing_rules",
+      "breakpoints": true
     }
   ]
 }

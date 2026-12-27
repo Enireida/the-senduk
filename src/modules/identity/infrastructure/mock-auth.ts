@@ -10,11 +10,12 @@ import type { AuthProvider } from '../application/ports';
 const COOKIE = 'mock_session', DAY = 86400;
 const hash = (p: string, salt: string) => scryptSync(p, salt, 32);
 const sha = (t: string) => createHash('sha256').update(t).digest('hex');
+// The statements run as one transaction, so the lock is held until the tables are visible to others.
 let ready: Promise<unknown> | undefined;
 const db = async () => {
-  await (ready ??= systemDb().execute(sql.raw(`select pg_advisory_lock(7201); create schema if not exists mock_auth;
+  await (ready ??= systemDb().execute(sql.raw(`select pg_advisory_xact_lock(7201); create schema if not exists mock_auth;
     create table if not exists mock_auth.users(id uuid primary key, email text unique not null, salt text not null, pass text not null);
-    create table if not exists mock_auth.sessions(token text primary key, user_id uuid not null, expires_at timestamptz not null); select pg_advisory_unlock(7201)`)));
+    create table if not exists mock_auth.sessions(token text primary key, user_id uuid not null, expires_at timestamptz not null);`)).catch(e => { ready = undefined; throw e; }));
   return systemDb();
 };
 async function start(userId: string) {

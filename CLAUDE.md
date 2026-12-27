@@ -7,11 +7,15 @@ Work one phase at a time and stop for the founder's review after each.
 - `pnpm dev`: the one local command. Starts PostgreSQL 17 (`.local/pg`), migrates, seeds, runs Next.js on :3000
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `pnpm test:e2e` (needs the build)
 - `pnpm db:generate`: SQL migration from the schema. Commit it; never edit a migration that has shipped
+- `pnpm staff <username>`: moderation access for a local account, while `pnpm dev` runs
+- MOCK photo storage is `.local/photos`. `SHOTS=<folder> pnpm test:e2e` saves screenshots
 - MOCK sign-in stores accounts in the local database. MOCK SMS codes go to `.local/sms.log`
 
 ## Conventions
 - `src/modules/<name>/{domain,application,infrastructure,ui}`. Domain is pure; application uses ports. ESLint enforces both
 - Requests read and write through `asUser()` (row-level security). `systemDb()` bypasses it: system code only
+- Listing status changes only in `catalog/application/manage-listing.ts` and `moderation/application/moderation.ts`; members have no database right to the column
+- Every uploaded photo goes through `processPhoto` (re-encoded, metadata gone) and is served by `/api/photos`, which checks who may see it
 - Money is integer lek through `@/shared/money`. Parse every input with Zod
 - All visible text is in `messages/sq.json` and `en.json`. Albanian first, informal "ti". No brand name in texts
 - Colours only through tokens in `globals.css`. New component: add it to `/design` and check 360, 768 and 1440 px

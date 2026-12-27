@@ -15,6 +15,8 @@ export const categories = pgTable('categories', {
   nameSq: text('name_sq').notNull(),
   nameEn: text('name_en').notNull(),
   position: smallint('position').notNull().default(0),
+  /** Which `sizes.system` fits this category. */
+  sizeSystem: text('size_system'),
   active: boolean('active').notNull().default(true)
 }, t => [index('categories_parent_idx').on(t.parentId, t.position)]);
 
