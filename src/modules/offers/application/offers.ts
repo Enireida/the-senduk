@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, lte, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, lte, or, sql } from 'drizzle-orm';
 import { minPrice } from '@/modules/catalog/application/manage-listing';
 import { areBlocked, ensureConversation } from '@/modules/messaging/application/conversations';
 import { notify, type NotificationType } from '@/modules/notifications/application/notifications';
@@ -34,7 +34,7 @@ export const makeOffer = (db: Database, buyerId: string, listingIds: string[], a
   const bundle = rows.length > 1 ? checkBundle(rows.map(r => ({ id: r.id, sellerId: r.sellerId, price: r.price!, available: true })), buyerId) : { total: lead.price! };
   if ('problem' in bundle) return { problem: 'not_found' };
   await expireOffers(tx, { listingId: lead.id }, now);
-  const before = await tx.select({ status: offers.status }).from(offers).where(and(eq(offers.listingId, lead.id), eq(offers.buyerId, buyerId), inArray(offers.status, ['open', 'accepted'])));
+  const before = await tx.select({ status: offers.status }).from(offers).where(and(eq(offers.listingId, lead.id), eq(offers.buyerId, buyerId), or(eq(offers.status, 'open'), and(eq(offers.status, 'accepted'), gt(offers.expiresAt, now)))));
   if (before.length) return { problem: before.some(o => o.status === 'accepted') ? 'already_accepted' : 'already_open' };
   const problem = checkAmount(amount, { asking: bundle.total, minimum: (await minPrice(tx)) * rows.length });
   if (problem) return { problem };
@@ -57,7 +57,8 @@ export const respondToOffer = (db: Database, userId: string, offerId: string, ac
     if (action === 'accept' && o.amount > asking) return { problem: 'price_changed' }; // the seller lowered the price meanwhile: nobody should pay more than it
   }
   if (action === 'counter') { const problem = checkAmount(amount ?? 0, { asking, minimum: (await minPrice(tx)) * rows.length, previous: o.amount }); if (problem) return { problem }; }
-  await tx.update(offers).set({ status: answer.status }).where(eq(offers.id, offerId));
+  // An accepted price holds for the same time again, so there is time to order.
+  await tx.update(offers).set({ status: answer.status, ...(action === 'accept' && { expiresAt: expiry(now) }) }).where(eq(offers.id, offerId));
   const other = userId === o.buyerId ? lead.sellerId : o.buyerId;
   if (action === 'counter') return place(tx, { listingId: lead.id, buyerId: o.buyerId, sellerId: lead.sellerId, byBuyer: userId === o.buyerId, amount: amount!, items: rows.map(r => r.id), title: lead.title, type: 'offer_countered' }, now);
   const conversationId = await ensureConversation(tx, { listingId: lead.id, buyerId: o.buyerId, sellerId: lead.sellerId });

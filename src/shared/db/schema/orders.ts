@@ -59,6 +59,8 @@ export const orders = pgTable('orders', {
   buyerId: uuid('buyer_id').notNull().references(() => users.id),
   sellerId: uuid('seller_id').notNull().references(() => users.id),
   status: orderStatus('status').notNull().default('DRAFT'),
+  /** The accepted offer that set the price, if any. */
+  offerId: uuid('offer_id').references(() => offers.id),
   version: integer('version').notNull().default(0),
   paymentMethod: paymentMethod('payment_method').notNull(),
   currency: text('currency').notNull().default('ALL'),

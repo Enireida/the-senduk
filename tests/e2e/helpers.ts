@@ -1,7 +1,10 @@
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Browser, type Page } from '@playwright/test';
+import postgres from 'postgres';
 import sharp from 'sharp';
 
 export const unique = () => Math.random().toString(36).slice(2, 10);
@@ -32,3 +35,11 @@ export const photo = (drawing: string) => sharp(`public/seed/${drawing}.webp`).w
 export const guest = async (browser: Browser, page: Page) => (await browser.newContext({ viewport: page.viewportSize(), locale: 'sq-AL' })).newPage();
 
 export const makeStaff = (name: string) => execFileSync(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'scripts/staff.ts', name, '.local/e2e.url']);
+export const database = async <T>(run: (sql: postgres.Sql) => Promise<T>) => { const sql = postgres(readFileSync('.local/e2e.url', 'utf8'), { max: 1 }); try { return await run(sql); } finally { await sql.end(); } };
+/** Copies a demo item, photos included, to a new member. Listing through the form has its own test. */
+export const give = (username: string, title: string, price: number) => database(async sql => {
+  const id = randomUUID(), [from] = await sql`select id from listings where status = 'active' and exists (select 1 from listing_photos p where p.listing_id = listings.id and p.path like '/seed/%') limit 1`;
+  await sql`insert into listings select (jsonb_populate_record(l, jsonb_build_object('id', ${id}::text, 'title', ${title}::text, 'price', ${price}::int, 'parcel_size', 'medium', 'seller_id', (select user_id from profiles where username = ${username})))).* from listings l where id = ${from!.id}`;
+  await sql`insert into listing_photos select (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'listing_id', ${id}::text))).* from listing_photos p where listing_id = ${from!.id}`;
+  return id;
+});

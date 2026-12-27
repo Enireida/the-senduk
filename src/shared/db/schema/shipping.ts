@@ -1,4 +1,4 @@
-import { boolean, date, index, integer, pgEnum, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { boolean, date, index, integer, jsonb, pgEnum, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { amount, at, createdAt, id, updatedAt } from './_columns';
 import { parcelSize } from './catalog';
 import { users } from './identity';
@@ -18,6 +18,8 @@ export const shipments = pgTable('shipments', {
   id: id(), orderId: uuid('order_id').notNull().references(() => orders.id), provider: text('provider').notNull(), trackingCode: text('tracking_code').notNull().unique(),
   isReturn: boolean('is_return').notNull().default(false), status: shipmentStatus('status').notNull().default('created'), method: shippingMethod('method').notNull(),
   courierId: uuid('courier_id').references(() => users.id), codAmount: amount('cod_amount').notNull().default(0), collectedAmount: amount('collected_amount'),
+  /** Where the courier collects it. Only staff and the courier read this. */
+  pickupAddress: jsonb('pickup_address').$type<Record<string, string>>(),
   createdAt: createdAt(), updatedAt: updatedAt()
 }, t => [index('shipments_courier_idx').on(t.courierId, t.status), uniqueIndex('shipments_order_direction').on(t.orderId, t.isReturn)]);
 export const shipmentEvents = pgTable('shipment_events', {

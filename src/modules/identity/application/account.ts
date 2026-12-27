@@ -34,3 +34,4 @@ export async function register(db: Database, who: Identity, input: { username: s
 }
 export const updateProfile = (db: Database, id: string, input: { city: string; bio: string }) =>
   asUser(db, id, tx => tx.update(profiles).set(input).where(eq(profiles.userId, id)));
+export const getProfileName = (db: Database, id: string) => asUser(db, null, async tx => (await tx.select({ username: profiles.username }).from(profiles).where(eq(profiles.userId, id)))[0]?.username ?? '');

@@ -58,7 +58,7 @@ export const listConversations = (db: Database, userId: string) => asUser(db, us
   return rows.map(({ c, username, item }) => { const m = last.find(x => x.id === c.id); return { id: c.id, username, item: shown(item), at: c.lastMessageAt!, last: m && { mine: m.senderId === userId, kind: m.kind, body: m.body }, unread: unread.find(x => x.id === c.id)?.n ?? 0 }; });
 });
 
-export type OfferView = { id: string; amount: number; mine: boolean; status: OfferStatus; expiresAt: Date; items: string[]; asking: number | null };
+export type OfferView = { id: string; amount: number; mine: boolean; status: OfferStatus; expiresAt: Date; items: string[]; asking: number | null; holds: boolean };
 export const getConversation = (db: Database, userId: string, id: string, now = new Date()) => asUser(db, userId, async tx => {
   const [row] = await base(tx, userId).where(eq(conversations.id, id));
   if (!row) return null;
@@ -67,7 +67,7 @@ export const getConversation = (db: Database, userId: string, id: string, now = 
   const made = await tx.select().from(offers).where(and(eq(offers.listingId, c.listingId), eq(offers.buyerId, c.buyerId)));
   const parts = made.length ? await tx.select({ offerId: offerItems.offerId, title: listings.title, price: listings.price, status: listings.status }).from(offerItems).leftJoin(listings, eq(listings.id, offerItems.listingId)).where(inArray(offerItems.offerId, made.map(o => o.id))).orderBy(asc(offerItems.listingId)) : [];
   const total = (rows: { price: number | null; status: string | null }[]) => (rows.every(r => r.status === 'active' && r.price !== null) ? rows.reduce((sum, r) => sum + r.price!, 0) : null);
-  const view = new Map(made.map((o): [string, OfferView] => [o.id, { id: o.id, amount: o.amount, mine: o.byBuyer === buying, status: currentStatus({ status: o.status, by: o.byBuyer ? 'buyer' : 'seller', amount: o.amount, expiresAt: o.expiresAt }, now), expiresAt: o.expiresAt, items: parts.filter(p => p.offerId === o.id).map(p => p.title ?? ''), asking: total(parts.some(p => p.offerId === o.id) ? parts.filter(p => p.offerId === o.id) : [{ price: row.item?.price ?? null, status: row.item?.status ?? null }]) }]));
+  const view = new Map(made.map((o): [string, OfferView] => [o.id, { id: o.id, amount: o.amount, mine: o.byBuyer === buying, status: currentStatus({ status: o.status, by: o.byBuyer ? 'buyer' : 'seller', amount: o.amount, expiresAt: o.expiresAt }, now), expiresAt: o.expiresAt, holds: o.status === 'accepted' && o.expiresAt > now, items: parts.filter(p => p.offerId === o.id).map(p => p.title ?? ''), asking: total(parts.some(p => p.offerId === o.id) ? parts.filter(p => p.offerId === o.id) : [{ price: row.item?.price ?? null, status: row.item?.status ?? null }]) }]));
   const [own] = await tx.select({ id: blocks.blockedId }).from(blocks).where(eq(blocks.blockedId, otherId));
   return {
     id, buying, listingId: c.listingId, other: { id: otherId, username: row.username }, item: shown(row.item),

@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { asUser, type Database, type Tx } from '@/shared/db/client';
-import { auditLog, listingPhotos, listings, moderationActions, profiles, reports, users } from '@/shared/db/schema';
+import { auditLog, listingPhotos, listings, moderationActions, profiles, reports } from '@/shared/db/schema';
+import { requireStaff } from '@/modules/identity/application/staff';
 import { notify } from '@/modules/notifications/application/notifications';
 import type { Reason } from '../domain/reasons';
 
@@ -16,11 +17,6 @@ export const removalReason = (db: Database, sellerId: string, listingId: string)
   return (a?.reason ?? 'other') as Reason;
 });
 
-// Staff functions check the role again in the database, whatever the page did.
-async function requireStaff(tx: Tx, id: string) {
-  const [u] = await tx.select({ role: users.role, suspendedAt: users.suspendedAt }).from(users).where(eq(users.id, id));
-  if (!u || u.suspendedAt || (u.role !== 'support' && u.role !== 'admin')) throw new Error('Staff only');
-}
 const item = { id: listings.id, title: listings.title, description: listings.description, status: listings.status, seller: profiles.username, photo: listingPhotos.path };
 const items = (tx: Tx) => tx.select(item).from(listings).innerJoin(profiles, eq(profiles.userId, listings.sellerId)).leftJoin(listingPhotos, and(eq(listingPhotos.listingId, listings.id), eq(listingPhotos.position, 0))).$dynamic();
 

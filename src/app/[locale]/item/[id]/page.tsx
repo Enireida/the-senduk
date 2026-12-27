@@ -9,6 +9,9 @@ import { ColourDot } from '@/modules/catalog/ui/colour-dot';
 import { Photo } from '@/modules/catalog/ui/photo';
 import { minPrice } from '@/modules/catalog/application/manage-listing';
 import { currentUser } from '@/modules/identity';
+import { runDue } from '@/modules/orders/application/move';
+import { runningOrder } from '@/modules/orders/application/read-orders';
+import { courier } from '@/modules/shipping';
 import { ReportForm } from '@/modules/moderation/ui/forms';
 import { dealState } from '@/modules/messaging/application/conversations';
 import { feeRules, isBundled } from '@/modules/offers/application/bundles';
@@ -20,7 +23,11 @@ import { buttonClass } from '@/shared/ui/button-class';
 import { Notice, Tag } from '@/shared/ui/feedback';
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ new?: string }> };
-const load = cache(async (id: string) => (isUuid(id) ? getListing(systemDb(), (await currentUser()).member?.id ?? null, id) : null));
+const load = cache(async (id: string) => {
+  if (!isUuid(id)) return null;
+  await runDue(systemDb(), { listingId: id }); // an item whose reservation is over is on sale again
+  return getListing(systemDb(), (await currentUser()).member?.id ?? null, id);
+});
 export async function generateMetadata({ params }: Props): Promise<Metadata> { const f = await load((await params).id); return { title: f?.l.title, description: f?.l.description.slice(0, 160) }; }
 export default async function Page({ params, searchParams }: Props) {
   const found = await load((await params).id), t = await getTranslations('Item'), tl = await getTranslations('Listing'), tr = await getTranslations('Report'), locale = await getLocale(), date = await getFormatter();
@@ -41,7 +48,7 @@ export default async function Page({ params, searchParams }: Props) {
           <h1 className="text-3xl lg:text-4xl">{l.title || tl('untitled')}</h1>{l.price !== null && <p className="font-display text-3xl font-extrabold">{formatMoney(lek(l.price), locale)}</p>}
           <p className="text-muted">{[found.size, l.condition && tl(`condition.${l.condition}`), cityLine].filter(Boolean).join(', ')}</p></div>
         {['draft', 'hidden', 'removed'].includes(l.status) && <Notice tone="info">{t('hiddenNote')}</Notice>}
-        {own ? ['draft', 'active', 'hidden'].includes(l.status) && <div><Link href={{ pathname: '/sell/[id]', params: { id: l.id } }} className={buttonClass('secondary')}>{t('edit')}</Link></div> : <DealPanel listingId={l.id} price={l.price ?? 0} minimum={await minPrice(systemDb())} fee={await feeRules(systemDb())} status={l.status} member={!!member} conversationId={deal?.conversationId ?? null} closed={deal?.closed ?? false} bundled={member ? await isBundled(systemDb(), member.id, l.id) : false} seller={seller.username} />}
+        {own ? ['draft', 'active', 'hidden'].includes(l.status) && <div><Link href={{ pathname: '/sell/[id]', params: { id: l.id } }} className={buttonClass('secondary')}>{t('edit')}</Link></div> : <DealPanel listingId={l.id} price={l.price ?? 0} minimum={await minPrice(systemDb())} fee={await feeRules(systemDb())} status={l.status} member={!!member} conversationId={deal?.conversationId ?? null} closed={deal?.closed ?? false} bundled={member ? await isBundled(systemDb(), member.id, l.id) : false} seller={seller.username} canBuy={!!courier()} orderId={member ? await runningOrder(systemDb(), member.id, [l.id]) : null} />}
         {sizes.length > 0 && <section><h2 className="mb-3 text-xl">{t('measurements')}</h2><dl className="grid grid-cols-3 gap-3">{sizes.map(a => <div key={a.id} className="flex flex-col-reverse bg-surface p-3"><dt className="text-sm text-muted">{locale === 'sq' ? a.labelSq : a.labelEn}</dt><dd className="font-display text-xl font-bold">{t('cm', { n: l.measurements[a.key]! })}</dd></div>)}</dl></section>}
         <p className="max-w-prose break-words whitespace-pre-line">{l.description}</p>
         <section><h2 className="mb-2 text-xl">{t('details')}</h2><dl>{facts.filter(f => f[1]).map(([k, v]) => <div key={k} className="grid grid-cols-[9rem_1fr] gap-3 border-t border-line py-2.5"><dt className="text-muted">{k}</dt><dd className="min-w-0 break-words">{v}</dd></div>)}</dl></section>

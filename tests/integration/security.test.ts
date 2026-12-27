@@ -36,8 +36,9 @@ describe('row-level security', () => {
     expect(await read(a)).toHaveLength(1); expect(await read(b)).toHaveLength(0); expect(await read(null)).toHaveLength(0);
   });
   it('shows an order only to its two parties', async () => {
-    const read = (u: string) => asUser(db, u, tx => tx.select().from(orders).where(eq(orders.id, orderId)));
+    const read = (u: string) => asUser(db, u, tx => tx.select({ id: orders.id }).from(orders).where(eq(orders.id, orderId)));
     expect(await read(a)).toHaveLength(1); expect(await read(b)).toHaveLength(1); expect(await read(c)).toHaveLength(0);
+    for (const u of [a, b, c]) expect(await codeOf(asUser(db, u, tx => tx.select({ address: orders.shippingAddress }).from(orders)))).toBe('42501'); // never through this path, not even for the buyer
   });
   it('does not leak the restricted role or user into the next query', async () => {
     await asUser(db, a, tx => tx.select().from(users));

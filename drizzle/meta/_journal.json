@@ -64,6 +64,20 @@
       "when": 1798366242239,
       "tag": "0008_deal_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798367279488,
+      "tag": "0009_orders",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798367283414,
+      "tag": "0010_order_rules",
+      "breakpoints": true
     }
   ]
 }

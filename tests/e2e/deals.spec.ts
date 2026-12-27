@@ -1,17 +1,6 @@
-import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
-import postgres from 'postgres';
-import { guest, healthy, join, shot, unique } from './helpers';
+import { database, give, guest, healthy, join, shot, unique } from './helpers';
 
-const database = async <T>(run: (sql: postgres.Sql) => Promise<T>) => { const sql = postgres(readFileSync('.local/e2e.url', 'utf8'), { max: 1 }); try { return await run(sql); } finally { await sql.end(); } };
-/** Copies a demo item, photos included, to a new member. Listing through the form has its own test. */
-const give = (username: string, title: string, price: number) => database(async sql => {
-  const id = randomUUID(), [from] = await sql`select id from listings where status = 'active' and exists (select 1 from listing_photos p where p.listing_id = listings.id) limit 1`;
-  await sql`insert into listings select (jsonb_populate_record(l, jsonb_build_object('id', ${id}::text, 'title', ${title}::text, 'price', ${price}::int, 'seller_id', (select user_id from profiles where username = ${username})))).* from listings l where id = ${from!.id}`;
-  await sql`insert into listing_photos select (jsonb_populate_record(p, jsonb_build_object('id', gen_random_uuid(), 'listing_id', ${id}::text))).* from listing_photos p where listing_id = ${from!.id}`;
-  return id;
-});
 const field = (page: Page) => page.getByLabel('Mesazhi', { exact: true });
 
 test('talk, offer, counter, accept, and block', async ({ page: buyer, browser }) => {
@@ -36,7 +25,7 @@ test('talk, offer, counter, accept, and block', async ({ page: buyer, browser })
 
   // The buyer's page finds the answer by itself.
   await expect(buyer.getByText('Ky mesazh ka numër, email ose lidhje.')).toBeVisible({ timeout: 15_000 }); await healthy(buyer); await shot(buyer, 'conversation'); await shot(buyer, 'conversation-end', false);
-  await buyer.getByRole('button', { name: 'Pranoje' }).click(); await expect(buyer.getByText('E pranuar')).toBeVisible(); await expect(buyer.getByText(/artikulli nuk rezervohet ende/)).toBeVisible(); await healthy(buyer);
+  await buyer.getByRole('button', { name: 'Pranoje' }).click(); await expect(buyer.getByText('E pranuar')).toBeVisible(); await expect(buyer.getByRole('link', { name: 'Porosite me këtë çmim' })).toBeVisible(); await healthy(buyer);
 
   await seller.reload(); await seller.getByText(`Blloko ${buyerName}`).click(); await seller.getByRole('button', { name: 'Bllokoje' }).click(); await expect(seller.getByText('E ke bllokuar këtë person.')).toBeVisible(); await healthy(seller); await shot(seller, 'blocked');
   await field(buyer).fill('Kur e merr?'); await buyer.getByRole('button', { name: 'Dërgo', exact: true }).click().catch(() => {}); await expect(buyer.getByText('Në këtë bisedë nuk mund të shkruhet më.')).toBeVisible({ timeout: 15_000 }); await expect(field(buyer)).toHaveCount(0);

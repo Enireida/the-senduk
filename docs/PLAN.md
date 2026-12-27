@@ -176,7 +176,7 @@ The private beta is phases 1 to 6.
 
 | # | Risk | Response |
 |---|---|---|
-| 1 | Courier will not hold COD money for 48 h, or will not pay sellers directly | settle this before phase 5; both models sit behind a setting |
+| 1 | Courier will not hold COD money for 48 h, or will not pay sellers directly | not settled: phase 5 runs on a `MOCK` courier. The books already separate what the courier owes from what each side is due |
 | 2 | Handling seller money needs a licence or a legal opinion | card mode blocked in production until written confirmation is recorded |
 | 3 | COD refusals cost shipping both ways | OTP, limits by trust level, reminders, COD block; decide who pays |
 | 4 | Card hold expires before delivery | policy in section 5, alerts, tests with a fake clock |

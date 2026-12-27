@@ -80,3 +80,22 @@ Reservation 30 minutes; dispatch deadline 3 days for COD and 2 for card; fee rou
 - **Retention** of messages needs a period (Law 124/2024).
 - **Conversations** show the latest 200 messages, the lists the latest 100 rows. There is no paging yet.
 - **Follows and favourites** still have tables and no screens.
+
+## Left open by phase 5
+
+Questions 4 to 8 are still unanswered, so buying is switched off wherever the courier or SMS provider is `none`.
+
+- **The courier is `MOCK`:** prices (300, 300 and 500 lekë by parcel size), days, tracking codes and scans are invented, and staff enters the scans by hand. The app refuses to start with it in staging or production.
+- **The settlement file format is ours.** It assumes the courier pays the seller directly, pays us the fee, and keeps its shipping price. If the courier pays everything to us, the postings change and question 9 (Law 55/2020) comes first.
+- **"Paid to the seller" means the courier reported it.** Nothing confirms that the seller received it.
+- **Refused parcels:** the setting `refused_shipping_payer` is `platform`, so we carry both trips. Decision for the founder. A return is assumed to cost the same as the first trip.
+- **Lost parcels:** the books claim the seller's share from the courier. Real compensation depends on the contract, and nothing pays the seller yet.
+- **Our own values, to confirm:** 3 days to dispatch, 3 unconfirmed orders per person, 20 order attempts an hour, an agreed offer price holds for 48 hours after acceptance.
+- **After a return, or when the seller or the deadline cancels, the item is hidden** until the seller publishes it again. When the buyer cancels it goes back on sale by itself.
+- **No limit after refusals.** Nothing stops a person who keeps refusing parcels. The plan names a COD block; the rule needs a decision.
+- **Reporting a problem** after delivery is phase 6. Until then the order page tells the buyer to write to the seller, and the order still closes by itself after 48 hours. Do not open to real buyers before phase 6.
+- **No scheduler is connected** outside `pnpm dev`, which calls the worker once a minute. Orders also move when someone opens them.
+- **Closing a settlement difference** files it with a note. It posts no correction; the debt stays visible in the books.
+- **No email or SMS about an order** except the code. All other news is on the site only.
+- **Unused so far:** the tables `shipping_zones` and `shipping_rates`, pickup points, printed labels, address book with more than one address.
+- **Retention:** delivery addresses stay on orders. A period is needed (Law 124/2024).

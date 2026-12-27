@@ -13,8 +13,10 @@ import { Composer } from '@/modules/messaging/ui/message-form';
 import { dealNews } from '@/modules/offers';
 import { OfferAnswer } from '@/modules/offers/ui/offer-answer';
 import { OfferTag } from '@/modules/offers/ui/offer-tag';
+import { courier } from '@/modules/shipping';
 import { systemDb } from '@/shared/db/server';
 import { formatMoney, lek } from '@/shared/money';
+import { buttonClass } from '@/shared/ui/button-class';
 import { Notice, Tag } from '@/shared/ui/feedback';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations('Inbox'))('title') });
@@ -32,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     {c.messages.length >= 200 && <p className="text-sm text-muted">{t('earlier')}</p>}
     <ol aria-label={t('messages')} className="grid gap-3">{c.messages.map((m, i) => { const newDay = i === 0 || day(m.at) !== day(c.messages[i - 1]!.at);
       return <li key={m.id} className={`grid gap-1 ${m.mine ? 'justify-items-end' : 'justify-items-start'}`}>{newDay && <p className="my-3 justify-self-center text-sm font-semibold text-muted">{day(m.at)}</p>}
-        {m.offer ? <div className="w-full max-w-md"><OfferTag offer={m.offer} note={m.offer.status === 'open' ? to('until', { date: f.dateTime(m.offer.expiresAt, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false }) }) : m.offer.status === 'accepted' ? to('agreed') : undefined}>{m.offer.status === 'open' && !c.closed && <OfferAnswer offerId={m.offer.id} mine={m.offer.mine} asking={m.offer.asking} minimum={minimum * Math.max(1, m.offer.items.length)} />}</OfferTag></div>
+        {m.offer ? <div className="w-full max-w-md"><OfferTag offer={m.offer} note={m.offer.status === 'open' ? to('until', { date: f.dateTime(m.offer.expiresAt, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false }) }) : m.offer.holds ? to('agreed', { date: f.dateTime(m.offer.expiresAt, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false }) }) : undefined}>{m.offer.status === 'open' && !c.closed && <OfferAnswer offerId={m.offer.id} mine={m.offer.mine} asking={m.offer.asking} minimum={minimum * Math.max(1, m.offer.items.length)} />}{m.offer.holds && c.buying && !c.closed && m.offer.asking !== null && courier() && <Link href={{ pathname: '/checkout', query: { offer: m.offer.id } }} className={buttonClass()}>{to('order')}</Link>}</OfferTag></div>
           : <p className={`max-w-[85%] rounded-control px-4 py-2.5 break-words whitespace-pre-line sm:max-w-[70%] ${m.mine ? 'bg-ink text-paper' : 'bg-surface'}`}><span className="sr-only">{m.mine ? t('you') : c.other.username}: </span>{m.body}</p>}
         {m.flagged && !m.mine && <p className="max-w-[85%] text-sm font-medium text-cherry sm:max-w-[70%]">{t('flagged')}</p>}<time dateTime={m.at.toISOString()} className="text-xs text-muted">{time(m.at)}</time></li>; })}</ol>
     {last && <ConversationEnd conversationId={c.id} lastId={last.id} unread={c.messages.some(m => m.unread)} />}

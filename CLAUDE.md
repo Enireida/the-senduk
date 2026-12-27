@@ -7,7 +7,7 @@ Work one phase at a time and stop for the founder's review after each.
 - `pnpm dev`: the one local command. Starts PostgreSQL 17 (`.local/pg`), migrates, seeds, runs Next.js on :3000
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `pnpm test:e2e` (needs the build)
 - `pnpm db:generate`: SQL migration from the schema. Commit it; never edit a migration that has shipped
-- `pnpm staff <username>`: moderation access for a local account, while `pnpm dev` runs
+- `pnpm staff <username>`: moderation and operations access for a local account, while `pnpm dev` runs
 - MOCK photo storage is `.local/photos`. `SHOTS=<folder> pnpm test:e2e` saves screenshots
 - MOCK sign-in stores accounts in the local database. MOCK SMS codes go to `.local/sms.log`
 
@@ -18,6 +18,11 @@ Work one phase at a time and stop for the founder's review after each.
 - Every uploaded photo goes through `processPhoto` (re-encoded, metadata gone) and is served by `/api/photos`, which checks who may see it
 - Search: `modules/search`. The address bar is the only state (`readSearch` / `toQuery`). Text columns are filled by a trigger; words are folded and cut the same way in `domain/words.ts` and in SQL `search_fold`. IDs come from two owner functions, rows are read under RLS
 - Deals: rules in `offers/domain/offer.ts`. Members can only read offers; `offers/application/offers.ts` writes them as system code and checks the person itself. Lock items first (by ID), then the offer
+- Orders: rules in `orders/domain/order-machine.ts`, applied only by `applyMove` in `orders/application/move.ts` (locks the order, writes history, items, payment, ledger and notices together). A database trigger refuses any other status change
+- Overdue orders move in `runDue`: when a person opens a page that shows them, and through `POST /api/worker` (Bearer `WORKER_SECRET`). The courier is asked before the transaction, never inside it
+- Members have no database right to `orders.shipping_address` or `shipments.pickup_address`. Only the buyer sees the delivery address; the seller sees username, city and parcel code
+- Ledger: entries come from `ledger/domain/postings.ts` through `post()`, one key per event, never changed afterwards. It records who owes whom, not that we held the money
+- Codes by text message: `identity/application/codes.ts` for phones and orders
 - Blocks are checked by triggers too (`drizzle/0008_deal_rules.sql`). `are_blocked` answers yes or no and never says who blocked whom
 - Every notification is written with `notify()` in the transaction of its event, as a type plus data; the text comes from `messages/*.json`
 - Money is integer lek through `@/shared/money`. Parse every input with Zod
