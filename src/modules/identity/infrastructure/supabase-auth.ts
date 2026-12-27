@@ -15,7 +15,7 @@ export async function supabase() {
   });
 }
 const reason = (code?: string): AuthError =>
-  code === 'invalid_credentials' || code === 'email_not_confirmed' ? 'invalid_credentials' : code === 'user_already_exists' || code === 'email_exists' ? 'email_taken' : code === 'weak_password' ? 'weak_password' : 'unavailable';
+  code === 'invalid_credentials' || code === 'email_not_confirmed' ? 'invalid_credentials' : code === 'user_already_exists' || code === 'email_exists' ? 'email_taken' : code === 'weak_password' ? 'weak_password' : code === 'signup_disabled' ? 'signup_closed' : code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' ? 'too_many' : 'unavailable';
 
 /** Written from the Supabase docs; NOT yet run against a Supabase project (see docs/OPEN_QUESTIONS.md). */
 export const supabaseAuth: AuthProvider = {

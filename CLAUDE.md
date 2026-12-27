@@ -9,6 +9,7 @@ Work one phase at a time and stop for the founder's review after each.
 - `pnpm db:generate`: SQL migration from the schema. Commit it; never edit a migration that has shipped
 - `pnpm demo`: copies the public pages of the running `pnpm start:test --empty` to `.local/demo-site` for GitHub Pages (`gh-pages` branch). See README
 - `pnpm staff <username>`: moderation and operations access for a local account, while `pnpm dev` runs
+- `pnpm host`: checks the hosted project in `.env.hosting`; `--apply` creates its tables and photo bucket (docs/HOSTING.md). Only with the founder's yes
 - MOCK photo storage is `.local/photos`. `SHOTS=<folder> pnpm test:e2e` saves screenshots
 - `pnpm demo:clear`: removes seed people, items and orders from the local database. `pnpm dev` never adds them; only the test site is seeded
 - MOCK sign-in stores accounts in the local database. MOCK SMS codes go to `.local/sms.log`, password links to `.local/mail.log`

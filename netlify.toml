@@ -1,0 +1,6 @@
+# Hosting on Netlify. Settings and keys live in Netlify's own screens, never here (docs/HOSTING.md).
+[build]
+  command = "pnpm build"
+  publish = ".next"
+[build.environment]
+  NODE_VERSION = "24"

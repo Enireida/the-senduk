@@ -4,3 +4,8 @@ const base = { APP_ENV: 'local', APP_URL: 'http://localhost:3000', DATABASE_URL:
 it('allows mocks locally', () => expect(parseEnv(base).AUTH_PROVIDER).toBe('mock'));
 it.each(['staging', 'production'])('refuses mocks in %s', APP_ENV => expect(() => parseEnv({ ...base, APP_ENV })).toThrow(/Mock/));
 it('needs Supabase keys for Supabase', () => expect(() => parseEnv({ ...base, AUTH_PROVIDER: 'supabase' })).toThrow(/Supabase/));
+const hosted = { ...base, APP_ENV: 'staging', APP_URL: 'https://example.test', AUTH_PROVIDER: 'supabase', SMS_PROVIDER: 'none', STORAGE_PROVIDER: 'supabase', NEXT_PUBLIC_SUPABASE_URL: 'https://project.supabase.co', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'public', SUPABASE_SECRET_KEY: 'secret' };
+it('accepts a full hosted setup', () => expect(parseEnv(hosted)).toMatchObject({ STORAGE_PROVIDER: 'supabase', GOOGLE_SIGN_IN: 'off', CLIENT_IP_HEADER: 'x-forwarded-for' }));
+it('needs the secret key for photos', () => expect(() => parseEnv({ ...hosted, SUPABASE_SECRET_KEY: undefined })).toThrow(/secret key/));
+it('refuses the public key as the secret one', () => expect(() => parseEnv({ ...hosted, SUPABASE_SECRET_KEY: 'public' })).toThrow(/must not be/));
+it('needs https on a host', () => expect(() => parseEnv({ ...hosted, APP_URL: 'http://example.test' })).toThrow(/https/));

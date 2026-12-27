@@ -37,7 +37,8 @@ Reservation 30 minutes; dispatch deadline 3 days for COD and 2 for card; fee rou
 
 ## Left open by phase 1
 
-- **Supabase was never contacted.** The auth adapter is written and type-checked only. It needs a project (EU) or Docker with the Supabase CLI. Until then sign-in is `MOCK`.
+- **Supabase was never contacted.** The auth adapter is written and type-checked only. It needs a project (EU) or Docker with the Supabase CLI. Until then sign-in is `MOCK`. Everything for the first real host is in `docs/HOSTING.md`.
+- **Host:** Netlify is prepared because the founder asked about it. Which plan, and is a slow free trial acceptable?
 - **SMS provider** is not chosen. `MOCK` locally; phone verification is unavailable elsewhere.
 - **Password reset** works with the `MOCK` sign-in. With Supabase it is written, never run; the email template and the redirect address need setting there.
 - **Not built yet:** staff MFA, account export and deletion.
@@ -52,7 +53,7 @@ Reservation 30 minutes; dispatch deadline 3 days for COD and 2 for card; fee rou
 
 ## Left open by phase 2
 
-- **Photo storage is `MOCK`** (files on disk). The Supabase Storage adapter waits for the project; `STORAGE_PROVIDER=none` elsewhere, where upload answers "not active yet".
+- **Photo storage is `MOCK`** (files on disk). The Supabase Storage adapter is written and tested against a stand-in only; `pnpm host` tries it on the real project.
 - **Changed from the plan:** photos are processed during the upload request, not by a worker after a signed upload. The browser shrinks them first, so they stay under the host's body limit. Simpler, and no photo is ever stored unprocessed. Revisit if uploads get slow.
 - **HEIC:** iPhone photos opened in a browser that cannot decode HEIC are refused with a message. Safari can decode them. Not tested on a real iPhone.
 - **Moderation is closed outside local and test** until staff have MFA. A second person's review, appeals and suspending members are phase 6.

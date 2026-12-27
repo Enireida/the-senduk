@@ -18,6 +18,8 @@ To reset local data, stop the server and delete `.local/pg` and `.local/photos`.
 Photo sources and licences: [docs/PHOTOS.md](docs/PHOTOS.md).
 Commands and rules: [CLAUDE.md](CLAUDE.md). Plan: [docs/PLAN.md](docs/PLAN.md).
 
+Putting it on a real host: [docs/HOSTING.md](docs/HOSTING.md). Prepared, not done.
+
 ## Demo
 
 https://enireida.github.io/the-senduk/ shows the public pages with no items. Accounts, selling, messages and orders do not work there, because they need the server.

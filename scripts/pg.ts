@@ -1,10 +1,9 @@
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
-import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import EmbeddedPostgres from 'embedded-postgres';
-import { connect } from '../src/shared/db/client';
 
+export { migrateDatabase } from './migrations';
 export const freePort = () => new Promise<number>((ok, fail) => {
   const s = createServer().once('error', fail).listen(0, '127.0.0.1', () => { const a = s.address(); s.close(() => (a && typeof a === 'object' ? ok(a.port) : fail(new Error('no port')))); });
 });
@@ -16,8 +15,4 @@ export async function startPostgres(dir: string, port: number, persistent: boole
   await pg.start();
   if (fresh) await pg.createDatabase('senduk');
   return { url: `postgres://postgres:local-only@127.0.0.1:${port}/senduk`, stop: () => pg.stop() };
-}
-export async function migrateDatabase(url: string) {
-  const { db, close } = connect(url, 1);
-  try { await migrate(db, { migrationsFolder: resolve('drizzle') }); } finally { await close(); }
 }

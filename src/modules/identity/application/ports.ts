@@ -1,5 +1,5 @@
 export type Identity = { id: string; email: string };
-export type AuthError = 'invalid_credentials' | 'email_taken' | 'weak_password' | 'unavailable';
+export type AuthError = 'invalid_credentials' | 'email_taken' | 'weak_password' | 'signup_closed' | 'too_many' | 'unavailable';
 export type SignUpResult = { ok: true; next: 'signed_in' | 'check_email' } | { ok: false; error: AuthError };
 export type SignInResult = { ok: true } | { ok: false; error: AuthError };
 export interface AuthProvider {
