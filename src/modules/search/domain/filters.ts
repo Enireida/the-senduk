@@ -4,7 +4,8 @@ import { type Colour, colours, type Condition, conditions } from '@/modules/cata
 export const sorts = ['relevant', 'newest', 'cheapest', 'dearest'] as const;
 export type Sort = (typeof sorts)[number];
 export const PAGE_SIZE = 24, MAX_PAGE = 100, MAX_QUERY = 80;
-export type Search = { q: string; category: string | null; sizes: string[]; conditions: Condition[]; colours: Colour[]; min: number | null; max: number | null; city: string | null; sort: Sort; page: number };
+export const forWhom = ['women', 'men'] as const;
+export type Search = { q: string; category: string | null; wearer: (typeof forWhom)[number] | null; sizes: string[]; conditions: Condition[]; colours: Colour[]; min: number | null; max: number | null; city: string | null; sort: Sort; page: number };
 /** What `searchParams` and `URLSearchParams` can both provide. */
 export type RawQuery = Record<string, string | string[] | undefined>;
 export const rawQuery = (p: URLSearchParams | FormData): RawQuery => Object.fromEntries([...new Set(p.keys())].map(k => [k, p.getAll(k).filter(v => typeof v === 'string')]));
@@ -20,6 +21,7 @@ export function readSearch(raw: RawQuery): Search {
   const sort = pick(sorts, [one('sort')])[0], page = /^\d{1,3}$/.test(one('page')) ? Math.min(Math.max(Number(one('page')), 1), MAX_PAGE) : 1;
   return {
     q, category, min, max, page,
+    wearer: pick(forWhom, [one('wearer')])[0] ?? null,
     sizes: category ? [...new Set(list('size'))].filter(s => s.length > 0 && s.length <= 12).sort() : [], // sizes only mean something inside a category
     conditions: pick(conditions, list('condition')), colours: pick(colours, list('colour')), city: pick(cities, [one('city')])[0] ?? null,
     sort: sort && (sort !== 'relevant' || q) ? sort : q ? 'relevant' : 'newest'
@@ -27,7 +29,7 @@ export function readSearch(raw: RawQuery): Search {
 }
 /** The shortest address for a search: defaults are left out, order is fixed. */
 export function toQuery(s: Search): Record<string, string | string[]> {
-  const all = { q: s.q, category: s.category, size: s.sizes, condition: s.conditions, colour: s.colours, min: s.min, max: s.max, city: s.city, sort: s.sort === (s.q ? 'relevant' : 'newest') ? null : s.sort, page: s.page > 1 ? s.page : null };
+  const all = { q: s.q, category: s.category, wearer: s.wearer, size: s.sizes, condition: s.conditions, colour: s.colours, min: s.min, max: s.max, city: s.city, sort: s.sort === (s.q ? 'relevant' : 'newest') ? null : s.sort, page: s.page > 1 ? s.page : null };
   return Object.fromEntries(Object.entries(all).filter(([, v]) => (Array.isArray(v) ? v.length : v)).map(([k, v]) => [k, Array.isArray(v) ? v : String(v)]));
 }
-export const countFilters = (s: Search) => [s.category, s.min ?? s.max, s.city].filter(x => x !== null).length + s.sizes.length + s.conditions.length + s.colours.length;
+export const countFilters = (s: Search) => [s.category, s.wearer, s.min ?? s.max, s.city].filter(x => x !== null).length + s.sizes.length + s.conditions.length + s.colours.length;

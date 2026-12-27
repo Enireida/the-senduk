@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 import { sql } from 'drizzle-orm';
+import { appendFile, mkdir } from 'node:fs/promises';
 import { cookies } from 'next/headers';
 import { env } from '@/shared/config/env';
 import { systemDb } from '@/shared/db/server';
@@ -15,7 +16,8 @@ let ready: Promise<unknown> | undefined;
 const db = async () => {
   await (ready ??= systemDb().execute(sql.raw(`select pg_advisory_xact_lock(7201); create schema if not exists mock_auth;
     create table if not exists mock_auth.users(id uuid primary key, email text unique not null, salt text not null, pass text not null);
-    create table if not exists mock_auth.sessions(token text primary key, user_id uuid not null, expires_at timestamptz not null);`)).catch(e => { ready = undefined; throw e; }));
+    create table if not exists mock_auth.sessions(token text primary key, user_id uuid not null, expires_at timestamptz not null);
+    create table if not exists mock_auth.resets(token text primary key, user_id uuid not null, expires_at timestamptz not null);`)).catch(e => { ready = undefined; throw e; }));
   return systemDb();
 };
 async function start(userId: string) {
@@ -47,6 +49,25 @@ export const mockAuth: AuthProvider = {
     const store = await cookies(), token = store.get(COOKIE)?.value;
     if (token) await (await db()).execute(sql`delete from mock_auth.sessions where token = ${sha(token)}`);
     store.delete(COOKIE);
+  },
+  async requestPasswordReset(email) {
+    const [u] = await (await db()).execute<{ id: string }>(sql`select id from mock_auth.users where email = ${email.toLowerCase()}`);
+    if (!u) return;
+    const token = randomBytes(32).toString('hex');
+    await (await db()).execute(sql`insert into mock_auth.resets values (${sha(token)}, ${u.id}, now() + interval '1 hour')`);
+    await mkdir('.local', { recursive: true }); await appendFile('.local/mail.log', JSON.stringify({ to: email, link: `${env().APP_URL}/fjalekalimi-i-ri?token=${token}` }) + '\n');
+  },
+  async setPassword(password, token) {
+    const salt = randomBytes(16).toString('hex'), userId = await (await db()).transaction(async tx => {
+      const [r] = await tx.execute<{ user_id: string }>(sql`delete from mock_auth.resets where token = ${sha(token)} and expires_at > now() returning user_id`);
+      if (!r) return null;
+      await tx.execute(sql`update mock_auth.users set salt = ${salt}, pass = ${hash(password, salt).toString('hex')} where id = ${r.user_id}`);
+      await tx.execute(sql`delete from mock_auth.sessions where user_id = ${r.user_id}`); await tx.execute(sql`delete from mock_auth.resets where user_id = ${r.user_id}`);
+      return r.user_id;
+    });
+    if (!userId) return { ok: false, error: 'reset_expired' };
+    await start(userId);
+    return { ok: true };
   },
   async googleSignInUrl() { return null; }
 };

@@ -10,7 +10,7 @@ import { SelectField, TextField } from '@/shared/ui/fields';
 import { Card } from '@/shared/ui/sheet';
 import type { FormOptions } from '../application/read-listings';
 import type { Photo } from '../application/photos';
-import { colours, type Condition, conditions, LIMITS, type ListingInput, needsDefectPhoto, parcelSizes } from '../domain/listing';
+import { colours, type Condition, conditions, LIMITS, type ListingInput, needsDefectPhoto, parcelSizes, wearers } from '../domain/listing';
 import { type ListingState, publishListingAction, saveListingAction } from './actions';
 import { ColourDot } from './colour-dot';
 import { PhotoEditor } from './photo-editor';
@@ -44,6 +44,7 @@ export function ListingForm({ id, live, initial, photos, options, minPrice }: { 
       <TextField name="title" label={t('titleLabel')} hint={t('titleHint')} maxLength={LIMITS.title} defaultValue={initial.title} error={err('title')} />
       <SelectField name="categoryId" label={t('category')} placeholder={t('choose')} options={options.categories.map(c => ({ value: c.id, label: c.name }))} defaultValue={initial.categoryId ?? ''} onChange={setCategory} error={err('categoryId')} />
       {category?.system && <SelectField key={category.system} name="sizeId" label={t('size')} placeholder={t('choose')} options={options.sizes.filter(s => s.system === category.system).map(s => ({ value: s.id, label: s.label }))} defaultValue={initial.categoryId === categoryId ? (initial.sizeId ?? '') : ''} error={err('sizeId')} />}
+      {category && !category.wearer && <Choices name="wearer" legend={t('wearer')} defaultValue={initial.wearer ? [initial.wearer] : []} error={err('wearer')} options={wearers.map(w => ({ value: w, label: tc(`wearer.${w}`) }))} />}
       {!!category?.fields.length && <fieldset><legend className="font-semibold">{t('measurements')}</legend><p className="mb-3 text-sm text-muted">{t('measurementsHint')}</p><div className="grid grid-cols-2 gap-4 sm:grid-cols-3">{category.fields.map(f => <TextField key={f.key} name={`m_${f.key}`} inputMode="numeric" maxLength={3} label={f.required ? f.label : t('optional', { label: f.label })} defaultValue={String(initial.measurements[f.key] ?? '')} error={err(`m_${f.key}`)} />)}</div></fieldset>}
       <div className="grid gap-5 sm:grid-cols-2"><TextField name="brand" label={t('optional', { label: t('brand') })} maxLength={LIMITS.brand} defaultValue={initial.brand} error={err('brand')} /><TextField name="material" label={t('optional', { label: t('material') })} maxLength={LIMITS.material} defaultValue={initial.material} error={err('material')} /></div>
       <Choices type="checkbox" name="colours" legend={t('optional', { label: t('colours') })} hint={t('coloursHint')} columns="grid-cols-2 sm:grid-cols-3" defaultValue={initial.colours} options={colours.map(c => ({ value: c, label: tc(`colour.${c}`), mark: <ColourDot colour={c} /> }))} />

@@ -23,6 +23,7 @@ export default async function Page({ searchParams }: Props) {
   const pages = found ? Math.min(Math.ceil(found.total / PAGE_SIZE), MAX_PAGE) : 0, page = (n: number) => ({ pathname: '/search' as const, query: toQuery({ ...search, page: n }) });
   return <SearchView search={search} options={options} prices={{ min: money(search.min), max: money(search.max) }} count={found && (found.match === 'close' ? t('closeCount', { n: found.total }) : t('count', { n: found.total }))}>
     {!found ? <Notice tone="error">{t('tooMany')}</Notice>
+      : !found.total && !search.q && !countFilters(search) ? <EmptyState title={t('emptyShop')} text={t('emptyShopText')} action={<Link href="/sell" className={buttonClass()}>{t('sell')}</Link>} />
       : !found.total ? <EmptyState title={search.q ? t('emptyFor', { q: search.q }) : t('empty')} text={t(countFilters(search) ? 'emptyFilters' : 'emptyWords')} action={<Link href={{ pathname: '/search', query: countFilters(search) ? toQuery(readSearch({ q: search.q })) : {} }} className={buttonClass('secondary')}>{t(countFilters(search) ? 'clear' : 'all')}</Link>} />
       : !found.items.length ? <EmptyState title={t('pastEnd')} text={t('pastEndText')} action={<Link href={page(1)} className={buttonClass('secondary')}>{t('firstPage')}</Link>} />
       : <div className="grid gap-10">{found.match === 'close' && <Notice tone="info">{t('notExact', { q: search.q })}</Notice>}

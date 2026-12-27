@@ -8,6 +8,8 @@ const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
 export const listingStatus = pgEnum('listing_status', ['draft', 'active', 'reserved', 'sold', 'hidden', 'removed']);
 /** Best to worst. Anything after `very_good` needs a defect photo. */
 export const listingCondition = pgEnum('listing_condition', ['new_with_tags', 'new_without_tags', 'very_good', 'good', 'worn']);
+/** Who it is made for. `unisex` shows up under both. */
+export const wearer = pgEnum('wearer', ['women', 'men', 'unisex']);
 export const parcelSize = pgEnum('parcel_size', ['small', 'medium', 'large']);
 
 export const categories = pgTable('categories', {
@@ -19,6 +21,8 @@ export const categories = pgTable('categories', {
   position: smallint('position').notNull().default(0),
   /** Which `sizes.system` fits this category. */
   sizeSystem: text('size_system'),
+  /** Set when everything in the category is for the same people, so sellers are not asked. */
+  wearer: wearer('wearer'),
   active: boolean('active').notNull().default(true)
 }, t => [index('categories_parent_idx').on(t.parentId, t.position)]);
 
@@ -48,6 +52,7 @@ export const listings = pgTable('listings', {
   brandId: uuid('brand_id').references(() => brands.id),
   sizeId: uuid('size_id').references(() => sizes.id),
   condition: listingCondition('condition'),
+  wearer: wearer('wearer'),
   colours: text('colours').array().notNull().default(sql`'{}'::text[]`),
   material: text('material'),
   measurements: jsonb('measurements').$type<Record<string, number>>().notNull().default({}),

@@ -39,12 +39,14 @@ Reservation 30 minutes; dispatch deadline 3 days for COD and 2 for card; fee rou
 
 - **Supabase was never contacted.** The auth adapter is written and type-checked only. It needs a project (EU) or Docker with the Supabase CLI. Until then sign-in is `MOCK`.
 - **SMS provider** is not chosen. `MOCK` locally; phone verification is unavailable elsewhere.
-- **Not built yet:** password reset, staff MFA, account export and deletion.
+- **Password reset** works with the `MOCK` sign-in. With Supabase it is written, never run; the email template and the redirect address need setting there.
+- **Not built yet:** staff MFA, account export and deletion.
 - **CSP** still allows inline scripts, because Next.js needs nonces for a strict policy. Phase 8.
 - **Sentry** is not installed: it needs an account.
 - **Background jobs:** the outbox table exists, the worker does not. Scheduler choice (pg_cron or Vercel Cron) is untested.
-- **CI** has never run on GitHub: there is no remote yet.
-- **Terms and privacy pages** do not exist, although registration asks for acceptance. Needed, reviewed by a lawyer, before any real user.
+- **Terms and privacy pages** are a `DRAFT` (`src/content/info.ts`). They describe what the site does; business name, contact, minimum age, returns, retention and liability stand in [brackets]. A lawyer must review them before any real user.
+- **Contact address:** none yet. Set `email` in `src/config/brand.ts` and the footer shows it.
+- **Children's clothes:** items are for women, men or both. Children need their own sizes first: does the founder want them?
 - **Albanian text** needs the founder's review.
 - **Windows with Avast and McAfee:** several bundled Chromium shells at once froze loopback traffic, so local browser tests use Edge.
 

@@ -32,7 +32,7 @@ test('search by words, filter, reload, go back, change language', async ({ page 
   await expect(page).toHaveURL(/max=9000/); await expect(page).toHaveURL(/q=fustane/); await expect(page).toHaveURL(/category=gowns/); await expect(page).toHaveURL(/size=M/);
   const chips = page.getByRole('list', { name: 'Filtrat e zgjedhur' }); await expect(chips.getByRole('link', { name: 'Hiq filtrin: Masa M' })).toBeVisible();
   await expect(count(page)).not.toHaveText(all!); const filtered = await count(page).textContent(); await healthy(page); await shot(page, 'filtered');
-  for (const text of await cards(page).allTextContents()) { expect(text).toContain('M, '); expect(Number(/([\d\s\u00a0\u202f]+)\slekë/.exec(text)![1]!.replace(/\D/g, ''))).toBeLessThanOrEqual(9000); }
+  for (const text of await cards(page).allTextContents()) { expect(text).toMatch(/[^X]M$/); expect(Number(/([\d\s\u00a0\u202f]+)\slekë/.exec(text)![1]!.replace(/\D/g, ''))).toBeLessThanOrEqual(9000); }
 
   await page.reload(); await expect(count(page)).toHaveText(filtered!); await expect(box).toHaveValue('fustane');
   if (!phone) { await expect(page.getByLabel('M', { exact: true })).toBeChecked(); await expect(page.getByRole('textbox', { name: 'Deri në' })).toHaveValue('9000'); }
@@ -50,4 +50,9 @@ test('typing mistakes, no results, pages and strange addresses', async ({ page }
   await page.goto('/kerko?page=99'); await expect(page.getByRole('heading', { name: 'Këtu mbarojnë artikujt' })).toBeVisible();
   expect((await page.goto(`/kerko?q=${encodeURIComponent("'); drop <b>&|!:*")}&category=x'y&min=-1&sort=zzz&page=0&size=a&size=b`))!.status()).toBe(200);
   for (const colorScheme of ['dark'] as const) { await page.emulateMedia({ colorScheme }); await page.goto('/kerko?category=gowns&colour=red&min=1000'); await healthy(page); }
+});
+test('items for women and for men', async ({ page }) => {
+  await page.goto('/kerko?category=suits'); const suits = await count(page).textContent(); await page.goto('/kerko?category=suits&wearer=men'); await expect(count(page)).toHaveText(suits!);
+  await page.getByRole('link', { name: 'Hiq filtrin: Burra' }).click(); await expect(page).not.toHaveURL(/wearer/);
+  await page.goto('/kerko?category=suits&wearer=women'); await expect(page.getByRole('heading', { name: 'Asnjë artikull me këto filtra' })).toBeVisible();
 });

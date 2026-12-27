@@ -42,7 +42,7 @@ test('list an item, publish it, have it reported and removed', async ({ page, br
   await page.getByRole('button', { name: 'Publiko artikullin' }).click(); await expect(page.getByText('Shto ose shëno një foto ku duket dëmtimi.')).toBeVisible();
   await page.getByLabel('Tregon dëmtim').first().check(); await expect(page.getByLabel('Tregon dëmtim').first()).toBeChecked();
   await page.getByRole('button', { name: 'Publiko artikullin' }).click();
-  await expect(page.getByRole('heading', { name: 'Artikulli u publikua' })).toBeVisible(); await expect(page.getByText('90 cm')).toBeVisible(); await healthy(page); await shot(page, 'published'); await page.goto(`/artikulli/${id}`); await shot(page, 'item', false);
+  await expect(page.getByRole('heading', { name: 'Artikulli u publikua' })).toBeVisible(); await expect(page.getByText('90 cm')).toBeVisible(); await expect(page.getByText(/6.875.lekë me tarifën e blerësit/)).toBeVisible(); await healthy(page); await shot(page, 'published'); await page.goto(`/artikulli/${id}`); await shot(page, 'item', false);
 
   // Another member finds it on the profile and reports it.
   await join(visitor, other); await visitor.goto(`/profili/${seller}`); await healthy(visitor); await shot(visitor, 'profile'); await visitor.getByRole('link', { name: title }).click(); await expect(visitor).toHaveURL(new RegExp(`/artikulli/${id}`)); await expect(visitor.getByRole('heading', { name: title, level: 1 })).toBeVisible(); await expect(visitor.getByText(/6.500.lekë/)).toBeVisible();
@@ -62,6 +62,6 @@ test('list an item, publish it, have it reported and removed', async ({ page, br
 
 test('delete a draft for good', async ({ page }) => {
   await join(page, 'draft' + unique()); await page.goto('/shit'); await page.getByRole('button', { name: 'Shto artikull' }).click();
-  await page.getByLabel('Titulli').fill('Për t’u fshirë'); await expect(page.getByText('Drafti u ruajt')).toBeVisible(); await page.getByRole('link', { name: 'Artikujt e tu' }).click();
+  await page.getByLabel('Titulli').fill('Për t’u fshirë'); await expect(page.getByText('Për kë është?')).toHaveCount(0); await page.getByLabel('Kategoria').selectOption({ label: 'Këpucë' }); await page.getByLabel('Burra').check(); await expect(page.getByText('Drafti u ruajt')).toBeVisible(); await page.getByRole('link', { name: 'Artikujt e tu' }).click();
   await page.getByText('Fshi draftin').first().click(); await page.getByRole('button', { name: 'Fshi draftin' }).click(); await expect(page.getByRole('heading', { name: 'Nuk ke artikuj ende' })).toBeVisible();
 });

@@ -24,6 +24,7 @@ async function find(tx: Tx, s: Search, matches: SQL | null) {
   const where = and(
     eq(listings.status, 'active'),
     s.category ? inArray(listings.categoryId, tx.select({ id: categories.id }).from(categories).where(eq(categories.slug, s.category))) : undefined,
+    s.wearer ? inArray(listings.wearer, [s.wearer, 'unisex']) : undefined,
     s.sizes.length ? inArray(listings.sizeId, tx.select({ id: sizes.id }).from(sizes).where(inArray(sizes.label, s.sizes))) : undefined,
     s.conditions.length ? inArray(listings.condition, s.conditions) : undefined,
     s.colours.length ? arrayOverlaps(listings.colours, s.colours) : undefined,

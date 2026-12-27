@@ -8,7 +8,8 @@ pnpm dev
 ```
 
 Open http://localhost:3000. Component gallery: http://localhost:3000/design (local and test only).
-Sign-in and SMS are MOCK locally; codes are written to `.local/sms.log`.
+Sign-in and SMS are MOCK locally; codes are written to `.local/sms.log` and password links to `.local/mail.log`.
+`pnpm dev` starts empty and keeps what you add. Demo items exist only in the test site; `pnpm demo:clear` takes old ones out of a local database.
 Uploaded photos are MOCK storage: files in `.local/photos`.
 The courier is MOCK: a staff member plays it on `/operacionet`. No parcel moves and no money changes hands.
 To open the moderation and operations pages: `pnpm staff <username>` while `pnpm dev` is running.
@@ -19,5 +20,5 @@ Commands and rules: [CLAUDE.md](CLAUDE.md). Plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## Demo
 
-https://enireida.github.io/the-senduk/ shows the look with seed items only. Browsing, search and filters work; accounts, selling, messages and orders do not, because they need the server.
-To refresh it: `pnpm build`, keep `pnpm start:test` running, run `pnpm demo`, then put the contents of `.local/demo-site` on the `gh-pages` branch.
+https://enireida.github.io/the-senduk/ shows the public pages with no items. Accounts, selling, messages and orders do not work there, because they need the server.
+To refresh it: `pnpm build`, keep `pnpm start:test --empty` running, run `pnpm demo`, then put the contents of `.local/demo-site` on the `gh-pages` branch.

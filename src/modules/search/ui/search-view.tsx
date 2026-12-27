@@ -11,7 +11,7 @@ import { Choices } from '@/shared/ui/choices';
 import { SelectField, TextField } from '@/shared/ui/fields';
 import { TornSheet } from '@/shared/ui/sheet';
 import { ChevronIcon, CloseIcon, FilterIcon, SearchIcon } from '@/shared/ui/icons';
-import { countFilters, MAX_QUERY, rawQuery, readSearch, type Search, sorts, toQuery } from '../domain/filters';
+import { countFilters, forWhom, MAX_QUERY, rawQuery, readSearch, type Search, sorts, toQuery } from '../domain/filters';
 
 type Props = { search: Search; options: FormOptions; count: string | null; prices: { min: string | null; max: string | null }; children: ReactNode };
 const same = (a: Search, b: Search) => JSON.stringify(toQuery(a)) === JSON.stringify(toQuery(b));
@@ -33,13 +33,14 @@ export function SearchView({ search, options, count, prices, children }: Props) 
   const fromFilters = (form: HTMLFormElement, changed?: string) => {
     const raw = rawQuery(new FormData(form));
     if (changed === 'category') delete raw.size;
+    if (options.categories.find(c => c.slug === [raw.category].flat()[0])?.wearer) delete raw.wearer;
     return readSearch({ ...raw, q: latest.q, sort: latest.sort });
   };
   useEffect(() => { if (open) sheet.current?.showModal(); }, [open]);
   const filters = countFilters(search), clear = readSearch({ q: search.q, sort: search.sort }), category = options.categories.find(c => c.slug === search.category);
   const without = (patch: Partial<Search>) => ({ pathname: '/search' as const, query: toQuery({ ...search, ...patch, page: 1 }) });
   const chips = [
-    ...(category ? [{ label: category.name, href: without({ category: null, sizes: [] }) }] : []), ...search.sizes.map(s => ({ label: t('sizeChip', { size: s }), href: without({ sizes: search.sizes.filter(x => x !== s) }) })),
+    ...(category ? [{ label: category.name, href: without({ category: null, sizes: [] }) }] : []), ...(search.wearer ? [{ label: tl(`wearer.${search.wearer}`), href: without({ wearer: null }) }] : []), ...search.sizes.map(s => ({ label: t('sizeChip', { size: s }), href: without({ sizes: search.sizes.filter(x => x !== s) }) })),
     ...search.conditions.map(c => ({ label: tl(`condition.${c}`), href: without({ conditions: search.conditions.filter(x => x !== c) }) })), ...search.colours.map(c => ({ label: tl(`colour.${c}`), href: without({ colours: search.colours.filter(x => x !== c) }) })),
     ...(prices.min || prices.max ? [{ label: prices.min && prices.max ? t('priceBetween', { min: prices.min, max: prices.max }) : prices.min ? t('priceFrom', { min: prices.min }) : t('priceTo', { max: prices.max! }), href: without({ min: null, max: null }) }] : []),
     ...(search.city ? [{ label: search.city, href: without({ city: null }) }] : [])
@@ -90,6 +91,7 @@ function FilterForm({ search, options, onChange, onSubmit }: { search: Search; o
   };
   return <form noValidate onChange={changed} onSubmit={e => { e.preventDefault(); clearTimeout(timer.current); (onSubmit ?? onChange)?.(e.currentTarget); }} className="grid gap-7">
     <SelectField name="category" label={t('category')} defaultValue={search.category ?? ''} onChange={setSlug} options={[{ value: '', label: t('allCategories') }, ...options.categories.map(c => ({ value: c.slug, label: c.name }))]} />
+    {!category?.wearer && <SelectField name="wearer" label={t('wearer')} defaultValue={search.wearer ?? ''} options={[{ value: '', label: t('anyWearer') }, ...forWhom.map(w => ({ value: w, label: tl(`wearer.${w}`) }))]} />}
     {sizes.length > 0 && <Choices key={slug} type="checkbox" name="size" legend={t('size')} columns="grid-cols-3" defaultValue={slug === search.category ? search.sizes : []} options={sizes.map(s => ({ value: s.label, label: s.label }))} />}
     <fieldset><legend className="mb-1.5 font-display text-lg">{t('price')}</legend><div className="grid grid-cols-2 gap-3"><TextField name="min" inputMode="numeric" maxLength={9} label={t('min')} defaultValue={String(search.min ?? '')} /><TextField name="max" inputMode="numeric" maxLength={9} label={t('max')} defaultValue={String(search.max ?? '')} /></div></fieldset>
     <CityField name="city" label={t('city')} defaultValue={search.city ?? ''} options={[{ value: '', label: t('allCities') }]} />

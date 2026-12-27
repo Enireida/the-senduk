@@ -1,4 +1,4 @@
-/** `pnpm dev`: starts Postgres, migrates, seeds, then runs Next.js. `--test` uses a fresh database and the production build. */
+/** `pnpm dev`: starts Postgres, migrates, then runs Next.js. `--test` uses a fresh database with seed data and the production build; `--empty` leaves the seed out. */
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,8 @@ const pg = await startPostgres(test ? '.local/e2e' : '.local/pg', test ? await f
 mkdirSync('.local', { recursive: true });
 writeFileSync(test ? '.local/e2e.url' : '.local/dev.url', pg.url); // for scripts/staff.ts and the browser tests
 await migrateDatabase(pg.url);
-if (await seedUrl(pg.url)) console.log('Seeded 30 users, 300 listings and 32 orders.');
+// Never in `pnpm dev`: real items live there.
+if (test && !process.argv.includes('--empty') && await seedUrl(pg.url)) console.log('Seeded 30 users, 300 listings and 32 orders.');
 const app = spawn(process.execPath, ['node_modules/next/dist/bin/next', test ? 'start' : 'dev', '--port', port], {
   stdio: 'inherit', env: { ...process.env, APP_ENV: test ? 'test' : 'local', APP_URL: `http://localhost:${port}`, DATABASE_URL: pg.url, AUTH_PROVIDER: process.env.AUTH_PROVIDER ?? 'mock', SMS_PROVIDER: process.env.SMS_PROVIDER ?? 'mock', STORAGE_PROVIDER: process.env.STORAGE_PROVIDER ?? 'mock', COURIER_PROVIDER: process.env.COURIER_PROVIDER ?? 'mock', WORKER_SECRET: worker, MOCK_PHOTO_DIR: photos, OTP_SECRET: process.env.OTP_SECRET ?? randomBytes(32).toString('hex') }
 });

@@ -6,7 +6,7 @@ import { Button } from '@/shared/ui/button';
 import { CityField } from '@/shared/ui/city-field';
 import { Notice } from '@/shared/ui/feedback';
 import { Checkbox, TextField } from '@/shared/ui/fields';
-import { phoneAction, registerAction, signInAction, signUpAction, updateProfileAction } from './actions';
+import { forgotAction, newPasswordAction, phoneAction, registerAction, signInAction, signUpAction, updateProfileAction } from './actions';
 import type { FormState } from './form-state';
 
 type Action = (s: FormState, f: FormData) => Promise<FormState>;
@@ -20,7 +20,16 @@ function useForm(action: Action) {
 }
 export function SignInForm() {
   const t = useTranslations('Auth'), { form, pending, error, message } = useForm(signInAction);
-  return <form {...form}>{message}<TextField name="email" type="email" autoComplete="email" label={t('email')} error={error('email')} /><TextField name="password" type="password" autoComplete="current-password" label={t('password')} error={error('password')} /><Button type="submit" isDisabled={pending} wide>{t('signIn')}</Button><p>{t('noAccount')} <Link href="/sign-up" className="font-semibold underline underline-offset-4">{t('signUp')}</Link></p></form>;
+  return <form {...form}>{message}<TextField name="email" type="email" autoComplete="email" label={t('email')} error={error('email')} /><TextField name="password" type="password" autoComplete="current-password" label={t('password')} error={error('password')} /><Button type="submit" isDisabled={pending} wide>{t('signIn')}</Button><p><Link href="/forgot-password" className="font-semibold underline underline-offset-4">{t('forgot')}</Link></p><p>{t('noAccount')} <Link href="/sign-up" className="font-semibold underline underline-offset-4">{t('signUp')}</Link></p></form>;
+}
+export function ForgotForm() {
+  const t = useTranslations('Auth'), { form, pending, error, message, state } = useForm(forgotAction);
+  if (state.success) return <Notice tone="success">{t('linkSent')}</Notice>;
+  return <form {...form}>{message}<TextField name="email" type="email" autoComplete="email" label={t('email')} error={error('email')} /><Button type="submit" isDisabled={pending} wide>{t('sendLink')}</Button><p><Link href="/sign-in" className="font-semibold underline underline-offset-4">{t('signIn')}</Link></p></form>;
+}
+export function NewPasswordForm({ token }: { token: string }) {
+  const t = useTranslations('Auth'), { form, pending, error, message, state } = useForm(newPasswordAction);
+  return <form {...form}>{message}{state.message === 'reset_expired' && <p><Link href="/forgot-password" className="font-semibold underline underline-offset-4">{t('sendLink')}</Link></p>}<input type="hidden" name="token" value={token} /><TextField name="password" type="password" autoComplete="new-password" label={t('newPassword')} hint={t('passwordHint')} error={error('password')} /><Button type="submit" isDisabled={pending} wide>{t('savePassword')}</Button></form>;
 }
 export function SignUpForm() {
   const t = useTranslations('Auth'), { form, pending, error, message, state } = useForm(signUpAction);
@@ -29,7 +38,7 @@ export function SignUpForm() {
 }
 export function RegisterForm() {
   const t = useTranslations('Welcome'), { form, pending, error, message, state } = useForm(registerAction);
-  return <form {...form}>{message}<TextField name="username" autoComplete="username" label={t('username')} hint={t('usernameHint')} error={error('username')} /><CityField name="city" label={t('city')} placeholder={t('chooseCity')} defaultValue={state.values?.city} error={error('city')} /><Checkbox name="terms" error={error('terms')}>{t('terms')}</Checkbox><Button type="submit" isDisabled={pending} wide>{t('submit')}</Button></form>;
+  return <form {...form}>{message}<TextField name="username" autoComplete="username" label={t('username')} hint={t('usernameHint')} error={error('username')} /><CityField name="city" label={t('city')} placeholder={t('chooseCity')} defaultValue={state.values?.city} error={error('city')} /><Checkbox name="terms" error={error('terms')}>{t.rich('terms', { terms: c => <Link href="/terms" target="_blank" className="underline underline-offset-4">{c}</Link>, privacy: c => <Link href="/privacy" target="_blank" className="underline underline-offset-4">{c}</Link> })}</Checkbox><Button type="submit" isDisabled={pending} wide>{t('submit')}</Button></form>;
 }
 export function ProfileForm({ city, bio }: { city: string; bio: string }) {
   const t = useTranslations('Account'), { form, pending, error, message, state } = useForm(updateProfileAction);

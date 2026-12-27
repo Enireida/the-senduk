@@ -20,7 +20,7 @@ import { DealPanel } from '@/modules/offers/ui/deal-panel';
 import { search } from '@/modules/search/application/search';
 import { readSearch } from '@/modules/search/domain/filters';
 import { systemDb } from '@/shared/db/server';
-import { formatMoney, lek } from '@/shared/money';
+import { buyerFee, formatMoney, lek } from '@/shared/money';
 import { ChestOpening, Hole } from '@/shared/ui/brand-marks';
 import { buttonClass } from '@/shared/ui/button-class';
 import { Notice, Tag } from '@/shared/ui/feedback';
@@ -36,11 +36,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> { c
 export default async function Page({ params, searchParams }: Props) {
   const found = await load((await params).id), t = await getTranslations('Item'), tl = await getTranslations('Listing'), tr = await getTranslations('Report'), locale = await getLocale(), date = await getFormatter();
   if (!found) notFound();
-  const { l, seller, photos, own } = found, { member } = await currentUser(), fresh = own && l.status === 'active' && (await searchParams).new === '1', cityLine = l.city ?? '';
-  const deal = member && !own ? await dealState(systemDb(), member.id, l.id, l.sellerId) : null;
+  const { l, seller, photos, own } = found, { member } = await currentUser(), fresh = own && l.status === 'active' && (await searchParams).new === '1';
+  const fees = await feeRules(systemDb()), deal = member && !own ? await dealState(systemDb(), member.id, l.id, l.sellerId) : null;
   const category = found.category && { slug: found.category.slug, name: locale === 'sq' ? found.category.nameSq : found.category.nameEn };
-  const facts: [string, React.ReactNode][] = [[t('size'), found.size], [t('condition'), l.condition && tl(`condition.${l.condition}`)], [t('brand'), found.brand], [t('material'), l.material], [t('category'), category?.name],
-    [t('colours'), l.colours.length > 0 && <span className="flex flex-wrap justify-end gap-x-4 gap-y-1">{(l.colours as Colour[]).map(c => <span key={c} className="flex items-center gap-2"><ColourDot colour={c} />{tl(`colour.${c}`)}</span>)}</span>], [t('from'), cityLine]];
+  const facts: [string, React.ReactNode][] = [[t('size'), found.size], [t('wearer'), l.wearer && !found.category?.wearer && tl(`wearer.${l.wearer}`)], [t('condition'), l.condition && tl(`condition.${l.condition}`)], [t('brand'), found.brand], [t('material'), l.material], [t('category'), category?.name],
+    [t('colours'), l.colours.length > 0 && <span className="flex flex-wrap justify-end gap-x-4 gap-y-1">{(l.colours as Colour[]).map(c => <span key={c} className="flex items-center gap-2"><ColourDot colour={c} />{tl(`colour.${c}`)}</span>)}</span>], [t('from'), l.city]];
   const others = (items: ListingCardData[]) => items.filter(i => i.id !== l.id && i.status === 'active').slice(0, 5);
   const [profile, alike] = await Promise.all([getProfile(systemDb(), member?.id ?? null, seller.username), category ? search(systemDb(), member?.id ?? null, readSearch({ category: category.slug })) : null]), more = own ? [] : others(profile?.items ?? []), shown = new Set(more.map(i => i.id));
   const sizes = found.attributes.filter(a => l.measurements[a.key]);
@@ -54,13 +54,14 @@ export default async function Page({ params, searchParams }: Props) {
       <div className="grid content-start gap-8 lg:sticky lg:top-6 lg:self-start">
         <div className="grid justify-items-start gap-3">{(l.status === 'reserved' || l.status === 'sold') && <Tag tone="ink">{tl(`status.${l.status}`)}</Tag>}
           <h1 className="text-3xl">{l.title || tl('untitled')}</h1>{l.price !== null && <div className="torn-shade rotate-[-2deg]"><div className="garment-tag kraft px-9 pt-3.5 pb-4 text-center"><Hole /><p className="mt-1.5 font-display text-4xl leading-tight">{formatMoney(lek(l.price), locale)}</p></div></div>}
-          <p className="font-type">{[found.size, l.condition && tl(`condition.${l.condition}`), cityLine].filter(Boolean).join(', ')}</p></div>
+          {fees && l.status !== 'sold' && l.price !== null && <p className="font-semibold">{t('withFee', { total: formatMoney(lek(l.price + buyerFee(l.price, fees)), locale) })}</p>}
+          <p className="font-type">{[found.size, l.condition && tl(`condition.${l.condition}`)].filter(Boolean).join(', ')}</p></div>
         {['draft', 'hidden', 'removed'].includes(l.status) && <Notice tone="info">{t('hiddenNote')}</Notice>}
-        {own ? ['draft', 'active', 'hidden'].includes(l.status) && <div><Link href={{ pathname: '/sell/[id]', params: { id: l.id } }} className={buttonClass('secondary')}>{t('edit')}</Link></div> : <DealPanel listingId={l.id} price={l.price ?? 0} minimum={await minPrice(systemDb())} fee={await feeRules(systemDb())} status={l.status} member={!!member} conversationId={deal?.conversationId ?? null} closed={deal?.closed ?? false} bundled={member ? await isBundled(systemDb(), member.id, l.id) : false} seller={seller.username} canBuy={!!courier()} orderId={member ? await runningOrder(systemDb(), member.id, [l.id]) : null} />}
+        {own ? ['draft', 'active', 'hidden'].includes(l.status) && <div><Link href={{ pathname: '/sell/[id]', params: { id: l.id } }} className={buttonClass('secondary')}>{t('edit')}</Link></div> : <DealPanel listingId={l.id} price={l.price ?? 0} minimum={await minPrice(systemDb())} fee={fees} status={l.status} member={!!member} conversationId={deal?.conversationId ?? null} closed={deal?.closed ?? false} bundled={member ? await isBundled(systemDb(), member.id, l.id) : false} seller={seller.username} canBuy={!!courier()} orderId={member ? await runningOrder(systemDb(), member.id, [l.id]) : null} />}
         {sizes.length > 0 && <section><h2 className="mb-3 text-xl">{t('measurements')}</h2><dl className="tape-measure grid grid-cols-3 gap-3 px-3 pt-6 pb-3 shadow-sheet">{sizes.map(a => <div key={a.id} className="flex flex-col-reverse"><dt className="font-type text-sm">{locale === 'sq' ? a.labelSq : a.labelEn}</dt><dd className="font-display text-2xl leading-tight">{t('cm', { n: l.measurements[a.key]! })}</dd></div>)}</dl></section>}
         <p className="max-w-prose break-words whitespace-pre-line">{l.description}</p>
         <section className="bg-surface p-2 shadow-sheet"><div className="border-2 border-dashed border-rust/60 p-4"><h2 className="mb-3 text-xl">{t('details')}</h2><dl className="grid gap-2.5 font-type leading-snug">{facts.filter(f => f[1]).map(([k, v]) => <Leader key={k} name={k}>{v}</Leader>)}</dl></div></section>
-        <section className="grain-pink p-5 shadow-sheet"><h2 className="text-lg">{t('seller')}</h2><p className="font-type"><Link href={{ pathname: '/member/[username]', params: { username: seller.username } }} className="block py-1 font-script text-5xl leading-tight break-all text-cherry underline decoration-2 underline-offset-8">{seller.username}</Link>{seller.city}</p><p className="font-type text-sm">{t('since', { date: date.dateTime(seller.since, { month: 'long', year: 'numeric' }) })}</p></section>
+        <section className="grain-pink p-5 shadow-sheet"><h2 className="text-lg">{t('seller')}</h2><p className="font-type"><Link href={{ pathname: '/member/[username]', params: { username: seller.username } }} className="block py-1 font-script text-5xl leading-tight break-all text-cherry underline decoration-2 underline-offset-8">{seller.username}</Link></p><p className="font-type text-sm">{t('since', { date: date.dateTime(seller.since, { month: 'long', year: 'numeric' }) })}</p></section>
         {!own && <details className="border-t border-line pt-3"><summary className="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4">{tr('open')}</summary>{member ? <ReportForm listingId={l.id} /> : <p className="pt-2"><Link href="/sign-in" className="font-semibold underline underline-offset-4">{tr('signIn')}</Link></p>}</details>}
       </div></div>
     <div className="mt-10 grid gap-14"><ListingRow title={t('more', { username: seller.username })} items={more} /><ListingRow title={t('similar')} items={others(alike?.items ?? []).filter(i => !shown.has(i.id))} /></div></div>;

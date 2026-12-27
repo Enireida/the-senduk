@@ -13,6 +13,7 @@
     "start": "next start",
     "start:test": "tsx scripts/local.ts --test",
     "demo": "tsx scripts/demo/build.ts",
+    "demo:clear": "tsx scripts/clear-demo.ts",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

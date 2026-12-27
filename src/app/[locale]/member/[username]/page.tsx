@@ -21,7 +21,7 @@ export default async function Page({ params }: Props) {
   if (!p) notFound();
   const { member } = await currentUser(), own = member?.id === p.id, blocked = !!member && !own && (await hasBlocked(systemDb(), member.id, p.id));
   return <div className="grid gap-10"><header className="bleed grain-pink -mt-6 lg:-mt-10"><div className="relative mx-auto grid max-w-7xl justify-items-start gap-2 px-4 py-9 sm:px-6 lg:px-8"><Stars on="band" /><h1 className="origin-bottom-left rotate-[-3deg] pr-[.2em] font-script text-[clamp(3.75rem,11vw,8.5rem)] leading-[1.1] break-all">{p.username}</h1><p className="font-type text-lg">{p.city}. {t('since', { date: date.dateTime(p.since, { month: 'long', year: 'numeric' }) })}</p>{p.bio && <p className="max-w-prose break-words">{p.bio}</p>}{own && <Link href="/account" className={buttonClass('secondary')}>{t('edit')}</Link>}
-    {!own && !blocked && p.items.filter(i => i.status === 'active').length > 1 && <Link href={{ pathname: '/bundle/[username]', params: { username: p.username } }} className={buttonClass()}>{t('bundle')}</Link>}
+    {!own && !blocked && p.items.filter(i => i.status === 'active').length > 1 && <div className="grid justify-items-start gap-2"><Link href={{ pathname: '/bundle/[username]', params: { username: p.username } }} className={buttonClass()}>{t('bundle')}</Link><p>{t('bundleText')}</p></div>}
     {member && !own && <BlockForm userId={p.id} username={p.username} blocked={blocked} />}</div></header>
     {p.items.length ? <section><h2 className="mb-6 text-3xl">{t('items')}</h2><Rack items={p.items} /></section> : <EmptyState title={t('empty')} text={t('emptyText', { username: p.username })} />}</div>;
 }

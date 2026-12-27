@@ -32,6 +32,16 @@ export const supabaseAuth: AuthProvider = {
     return error ? { ok: false, error: reason(error.code) } : { ok: true };
   },
   async signOut() { await (await supabase()).auth.signOut({ scope: 'local' }); },
+  async requestPasswordReset(email) {
+    const { error } = await (await supabase()).auth.resetPasswordForEmail(email, { redirectTo: `${env().APP_URL}/api/auth/callback?next=password` });
+    if (error) console.error('Password reset email failed', error.code);
+  },
+  async setPassword(password) {
+    const { auth } = await supabase(), { error } = await auth.updateUser({ password });
+    if (error) return { ok: false, error: error.name === 'AuthSessionMissingError' ? 'reset_expired' : reason(error.code) };
+    await auth.signOut({ scope: 'others' });
+    return { ok: true };
+  },
   async googleSignInUrl(redirectTo) {
     const { data } = await (await supabase()).auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
     return data.url;

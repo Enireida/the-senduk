@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { and, eq, like } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { connect, type Database } from '../src/shared/db/client';
 import * as s from '../src/shared/db/schema';
 import { buyerFee } from '../src/shared/money';
@@ -16,12 +16,12 @@ const people = ['elira', 'ardit', 'mirela', 'blerim', 'anila', 'gentian', 'drita
 const towns = ['Tiranë', 'Durrës', 'Shkodër', 'Korçë', 'Rrëshen', 'Elbasan', 'Berat', 'Fier', 'Lezhë', 'Rubik', 'Kukës', 'Tiranë', 'Peshkopi', 'Laç', 'Bajram Curri', 'Vlorë', 'Pukë', 'Koplik', 'Burrel', 'Shkodër', 'Tiranë', 'Shëngjin', 'Mamurras', 'Krujë', 'Durrës', 'Pogradec', 'Fushë-Arrëz', 'Krumë', 'Gjirokastër', 'Bulqizë'];
 const townOf = (person: number) => towns[person % people.length]!;
 const kinds = [
-  { slug: 'gowns', art: 'gown', size: 'letter', price: [3500, 12000], parcel: 'medium' },
-  { slug: 'bridal', art: 'bridal', size: 'letter', price: [15000, 60000], parcel: 'large' },
-  { slug: 'suits', art: 'suit', size: 'eu_suit', price: [5000, 18000], parcel: 'medium' },
-  { slug: 'occasion-shoes', art: 'shoes', size: 'eu_shoe', price: [1500, 6000], parcel: 'small' },
-  { slug: 'occasion-bags', art: 'bag', size: 'one', price: [900, 4500], parcel: 'small' },
-  { slug: 'shawls', art: 'shawl', size: 'one', price: [800, 4000], parcel: 'small' }
+  { slug: 'gowns', wearer: 'women', art: 'gown', size: 'letter', price: [3500, 12000], parcel: 'medium' },
+  { slug: 'bridal', wearer: 'women', art: 'bridal', size: 'letter', price: [15000, 60000], parcel: 'large' },
+  { slug: 'suits', wearer: 'men', art: 'suit', size: 'eu_suit', price: [5000, 18000], parcel: 'medium' },
+  { slug: 'occasion-shoes', wearer: 'women', art: 'shoes', size: 'eu_shoe', price: [1500, 6000], parcel: 'small' },
+  { slug: 'occasion-bags', wearer: 'women', art: 'bag', size: 'one', price: [900, 4500], parcel: 'small' },
+  { slug: 'shawls', wearer: 'unisex', art: 'shawl', size: 'one', price: [800, 4000], parcel: 'small' }
 ] as const;
 const measures: Record<string, [string, number, number][]> = { gowns: [['bust', 80, 110], ['waist', 62, 92], ['length', 110, 160]], bridal: [['bust', 80, 110], ['waist', 62, 92], ['length', 140, 170]], suits: [['chest', 92, 120], ['sleeve', 60, 68]], 'occasion-shoes': [['heel', 4, 11]], 'occasion-bags': [['width', 18, 32]], shawls: [['length', 150, 210]] };
 const order = [0, 2, 3, 0, 1, 4, 0, 5], COUNT = 300;
@@ -34,30 +34,19 @@ const demo = (i: number) => {
 const uid = (key: string) => { const h = createHash('sha256').update(key).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`; };
 const rnd = (key: string, n: number) => parseInt(createHash('sha256').update('r' + key).digest('hex').slice(0, 8), 16) % n;
 
-/** For databases filled with an older version of this file: demo items and people get their photo, title, colour and town. Touches nothing else. */
-async function refresh(db: Database) {
-  const [first] = await db.select({ title: s.listings.title, city: s.listings.city }).from(s.listings).where(eq(s.listings.id, uid('listing4')));
-  if (!first || (first.title === demo(4).photo.title && first.city === townOf(4))) return;
-  await db.transaction(async tx => {
-    for (let i = 0; i < people.length; i++) await tx.update(s.profiles).set({ city: townOf(i) }).where(eq(s.profiles.userId, uid('user' + i)));
-    for (let i = 0; i < COUNT; i++) {
-      const { photo } = demo(i), id = uid('listing' + i);
-      await tx.update(s.listings).set({ title: photo.title, colours: [photo.colour], city: townOf(i) }).where(eq(s.listings.id, id));
-      await tx.update(s.listingPhotos).set({ path: `/seed/${photo.file}.webp` }).where(and(eq(s.listingPhotos.listingId, id), like(s.listingPhotos.path, '/seed/%')));
-    }
-  });
-}
+/** Everybody the seed creates, for scripts/clear-demo.ts. */
+export const demoUsers = people.map((_, i) => uid('user' + i));
 export async function seed(db: Database) {
-  if ((await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, uid('user0')))).length) { await refresh(db); return false; }
+  if ((await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, uid('user0')))).length) return false;
   const hour = 3600_000, now = Date.now(), ago = (h: number) => new Date(now - h * hour);
   await db.transaction(async tx => {
     const cats = await tx.select().from(s.categories), sizes = await tx.select().from(s.sizes);
     await tx.insert(s.users).values(people.map((p, i) => ({ id: uid('user' + i), email: `${p}@example.test`, phone: `+35569${String(9000000 + i)}`, phoneVerifiedAt: ago(900), adultConfirmedAt: ago(900), createdAt: ago(1000) })));
     await tx.insert(s.profiles).values(people.map((p, i) => ({ userId: uid('user' + i), username: p, city: townOf(i), bio: i % 3 ? '' : 'Shes veshje që i kam mbajtur pak dhe me kujdes.' })));
     const rows = Array.from({ length: COUNT }, (_, i) => {
-      const { k, photo } = demo(i), fit = sizes.filter(z => z.system === k.size), [low, high] = k.price;
+      const { k, photo } = demo(i), fit = sizes.filter(z => z.system === k.size && (k.size !== 'eu_shoe' || Number(z.label) < 42)), [low, high] = k.price;
       const status = i < 32 ? 'active' : i % 23 === 0 ? 'draft' : i % 19 === 0 ? 'hidden' : 'active';
-      return { photo, row: { id: uid('listing' + i), sellerId: uid('user' + (i % 30)), status: status as 'active' | 'draft' | 'hidden', title: photo.title, description: 'I veshur pak dhe i ruajtur me kujdes. Përmasat i gjen më poshtë.', measurements: Object.fromEntries((measures[k.slug] ?? []).map(([key, from, to]) => [key, from + rnd(key + i, to - from)])), material: ['Saten', 'Pambuk', 'Mëndafsh', null][rnd('m' + i, 4)], categoryId: cats.find(c => c.slug === k.slug)!.id, sizeId: fit[rnd('s' + i, fit.length)]!.id, condition: (['new_with_tags', 'new_without_tags', 'very_good'] as const)[rnd('c' + i, 3)]!, colours: [photo.colour], price: low + Math.floor(rnd('p' + i, high - low) / 100) * 100, parcelSize: k.parcel, city: townOf(i), publishedAt: status === 'draft' ? null : ago(i < 32 ? 400 + i : i / 2) } };
+      return { photo, row: { id: uid('listing' + i), sellerId: uid('user' + (i % 30)), status: status as 'active' | 'draft' | 'hidden', title: photo.title, description: 'I ruajtur me kujdes. Artikull prove.', measurements: Object.fromEntries((measures[k.slug] ?? []).map(([key, from, to]) => [key, from + rnd(key + i, to - from)])), material: ['Saten', 'Pambuk', 'Mëndafsh', null][rnd('m' + i, 4)], categoryId: cats.find(c => c.slug === k.slug)!.id, sizeId: fit[rnd('s' + i, fit.length)]!.id, condition: (['new_with_tags', 'new_without_tags', 'very_good'] as const)[rnd('c' + i, 3)]!, colours: [photo.colour], wearer: k.wearer, price: low + Math.floor(rnd('p' + i, high - low) / 100) * 100, parcelSize: k.parcel, city: townOf(i), publishedAt: status === 'draft' ? null : ago(i < 32 ? 400 + i : i / 2) } };
     });
     await tx.insert(s.listings).values(rows.map(r => r.row));
     await tx.insert(s.listingPhotos).values(rows.map(({ photo, row }) => ({ listingId: row.id, path: `/seed/${photo.file}.webp`, width: 900, height: 1200, position: 0, processedAt: new Date() })));

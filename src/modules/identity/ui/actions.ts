@@ -41,6 +41,20 @@ export async function signInAction(_: FormState, form: FormData): Promise<FormSt
   const result = await auth().signIn(r.data.email, r.data.password);
   return result.ok ? go('/account') : { values: { email: r.data.email }, message: result.error };
 }
+export async function forgotAction(_: FormState, form: FormData): Promise<FormState> {
+  const values = { email: text(form, 'email') }, email = credentials.shape.email.safeParse(values.email.trim()), db = systemDb();
+  if (!email.success) return { values, errors: { email: 'email' } };
+  if (!(await allow(db, `reset:ip:${await clientIp()}`, 10, 900)) || !(await allow(db, `reset:${email.data.toLowerCase()}`, 3, 900))) return { values, message: 'too_many' };
+  await auth().requestPasswordReset(email.data);
+  return { success: 'link_sent' };
+}
+export async function newPasswordAction(_: FormState, form: FormData): Promise<FormState> {
+  const password = credentials.shape.password.safeParse(text(form, 'password'));
+  if (!password.success) return { errors: { password: 'password' } };
+  if (!(await allow(systemDb(), `newpass:ip:${await clientIp()}`, 20, 900))) return { message: 'too_many' };
+  const result = await auth().setPassword(password.data, text(form, 'token').slice(0, 100));
+  return result.ok ? go('/account') : { message: result.error };
+}
 export async function googleAction() {
   const url = await auth().googleSignInUrl(`${env().APP_URL}/api/auth/callback`);
   if (url) redirectExternal(url);

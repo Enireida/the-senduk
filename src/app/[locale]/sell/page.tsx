@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { myListings } from '@/modules/catalog/application/read-listings';
 import { deleteDraftAction, hideListingAction, startListingAction } from '@/modules/catalog/ui/actions';
 import { Photo } from '@/modules/catalog/ui/photo';
+import { currentUser } from '@/modules/identity';
 import { requireMember } from '@/modules/identity/access';
 import { removalReason } from '@/modules/moderation/application/moderation';
 import { systemDb } from '@/shared/db/server';
@@ -11,10 +12,13 @@ import { formatMoney, lek } from '@/shared/money';
 import { Button } from '@/shared/ui/button';
 import { buttonClass } from '@/shared/ui/button-class';
 import { EmptyState } from '@/shared/ui/feedback';
+import { Narrow } from '@/shared/ui/narrow';
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations('Sell'))('metaTitle') });
 export default async function Page() {
-  const member = await requireMember(), t = await getTranslations('Sell'), tl = await getTranslations('Listing'), tr = await getTranslations('Report'), locale = await getLocale();
+  const t = await getTranslations('Sell'), ta = await getTranslations('Auth');
+  if (!(await currentUser()).identity) return <Narrow title={t('visitorTitle')} text={t('visitorText')} photo="varese"><Link href="/sign-up" className={buttonClass('primary', true)}>{ta('signUp')}</Link><p>{ta('haveAccount')} <Link href="/sign-in" className="font-semibold underline underline-offset-4">{ta('signIn')}</Link></p><p><Link href="/how-it-works" className="font-semibold underline underline-offset-4">{t('howLink')}</Link></p></Narrow>;
+  const member = await requireMember(), tl = await getTranslations('Listing'), tr = await getTranslations('Report'), locale = await getLocale();
   const items = await myListings(systemDb(), member.id), why = new Map(await Promise.all(items.filter(i => i.status === 'removed').map(async i => [i.id, await removalReason(systemDb(), member.id, i.id)] as const)));
   const start = <form action={startListingAction}><Button type="submit">{t('start')}</Button></form>;
   if (!items.length) return <EmptyState title={t('empty')} text={t('emptyText')} action={start} />;

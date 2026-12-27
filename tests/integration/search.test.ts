@@ -20,8 +20,8 @@ beforeAll(async () => {
   await db.insert(listings).values([
     { ...base, title: 'Fustan i gjatë', categoryId: cat.gowns, sizeId: size.letterM, colours: ['red'], price: 5000, publishedAt: at(1), material: 'Saten' },
     { ...base, title: 'Fustani i fejesës', categoryId: cat.gowns, sizeId: size.letterL, colours: ['black', 'gold'], price: 9000, publishedAt: at(2), brandId: brand!.id, condition: 'good' },
-    { ...base, title: 'Këmishë me jakë', categoryId: cat.suits, sizeId: size.eu_suit50, colours: ['white'], price: 1500, publishedAt: at(3), description: 'Shkon me fustan ose kostum.' },
-    { ...base, title: 'Këpucë me takë', categoryId: cat['occasion-shoes'], sizeId: size.eu_shoe38, colours: ['blue'], price: 3000, publishedAt: at(4) },
+    { ...base, title: 'Këmishë me jakë', categoryId: cat.suits, sizeId: size.eu_suit50, colours: ['white'], wearer: 'unisex', price: 1500, publishedAt: at(3), description: 'Shkon me fustan ose kostum.' },
+    { ...base, title: 'Këpucë me takë', categoryId: cat['occasion-shoes'], sizeId: size.eu_shoe38, colours: ['blue'], wearer: 'men', price: 3000, publishedAt: at(4) },
     { ...base, title: 'Fustan i shitur', status: 'sold', categoryId: cat.gowns, price: 100, publishedAt: at(5) },
     { ...base, title: 'Fustan i fshehur', status: 'hidden', categoryId: cat.gowns, price: 100, publishedAt: at(6) }
   ]);
@@ -41,6 +41,7 @@ describe('words', () => {
     await db.transaction(async tx => { await tx.execute(sql`alter table listings disable trigger listings_search`); await tx.update(listings).set({ searchText: '', searchVector: '' }).where(eq(listings.city, 'Himarë')); await tx.execute(sql`alter table listings enable trigger listings_search`); });
     expect((await find({ q: 'fustan' })).total).toBe(0); await db.update(listings).set({ searchText: '' }).where(eq(listings.city, 'Himarë')); expect((await find({ q: 'fustan' })).total).toBe(3);
   });
+  it('counts items for everyone under women and under men', async () => { expect((await find({ wearer: 'men' })).total).toBe(2); expect((await find({ wearer: 'women' })).titles).toEqual(['Këmishë me jakë']); expect((await find({ wearer: 'aliens' })).total).toBe((await find({})).total); });
   it('folds letters like the app does', async () => { const text = 'Çantë E ZEZË Ëndërr Müller Šal Żółw'; const [r] = await db.execute<{ v: string }>(sql`select search_fold(${text.replace('Żółw', '')}) as v`); expect(r!.v).toBe(fold(text.replace('Żółw', ''))); });
 });
 describe('filters', () => {

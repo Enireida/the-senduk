@@ -3,7 +3,7 @@ import { asUser, type Database } from '@/shared/db/client';
 import { consents, profiles, users } from '@/shared/db/schema';
 import type { Identity } from './ports';
 
-export const TERMS_VERSION = 'draft-1';
+export const TERMS_VERSION = 'draft-2';
 export type Member = { id: string; email: string; username: string; city: string; bio: string; phone: string | null; phoneVerified: boolean; suspended: boolean; role: (typeof users.$inferSelect)['role'] };
 
 export async function getMember(db: Database, id: string): Promise<Member | null> {

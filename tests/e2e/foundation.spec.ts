@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-const unique = () => Math.random().toString(36).slice(2, 10);
+import { join, unique } from './helpers';
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
 test('sign up, register, verify phone, edit profile, sign out, sign in', async ({ page }, info) => {
@@ -28,12 +28,25 @@ test('sign up, register, verify phone, edit profile, sign out, sign in', async (
   await page.getByLabel('Email').fill(email); await page.getByLabel('Fjalëkalimi').fill('gabim-gabim'); await page.getByRole('button', { name: 'Hyr', exact: true }).click(); await expect(page.getByText('nuk është i saktë')).toBeVisible();
   await page.getByLabel('Fjalëkalimi').fill(password); await page.getByRole('button', { name: 'Hyr', exact: true }).click(); await expect(page.getByRole('heading', { name })).toBeVisible();
 });
+test('forgotten password: one link, once, and the old password stops working', async ({ page }) => {
+  const name = 'harroj' + unique(), email = `${name}@example.test`, next = unique() + unique(); await join(page, name);
+  const other = await page.context().browser()!.newContext(), guest = await other.newPage(), links = async () => (await readFile('.local/mail.log', 'utf8').catch(() => '')).split('\n').filter(l => l.includes(`"${email}"`)).map(l => (JSON.parse(l) as { link: string }).link);
+  await guest.goto('/hyr'); await guest.getByRole('link', { name: 'Harrova fjalëkalimin' }).click(); await expect(guest).toHaveURL(/harrova/); await guest.getByLabel('Email').fill('nuk.ekziston.' + email); await guest.getByRole('button', { name: 'Dërgo lidhjen' }).click(); await expect(guest.getByText('Nëse ky email ka llogari')).toBeVisible();
+  await guest.reload(); await guest.getByLabel('Email').fill(email); await guest.getByRole('button', { name: 'Dërgo lidhjen' }).click(); await expect(guest.getByText('Nëse ky email ka llogari')).toBeVisible();
+  const [link] = await links(); await guest.goto(link!); await guest.getByLabel('Fjalëkalimi i ri').fill('shkurt'); await guest.getByRole('button', { name: 'Ruaj fjalëkalimin' }).click(); await expect(guest.getByText('të paktën 8 shenja.').last()).toBeVisible();
+  await guest.getByLabel('Fjalëkalimi i ri').fill(next); await guest.getByRole('button', { name: 'Ruaj fjalëkalimin' }).click(); await expect(guest.getByRole('heading', { name })).toBeVisible();
+  await page.goto('/llogaria'); await expect(page).toHaveURL(/\/hyr/); // signed out elsewhere
+  await page.goto(link!); await page.getByLabel('Fjalëkalimi i ri').fill(next); await page.getByRole('button', { name: 'Ruaj fjalëkalimin' }).click(); await expect(page.getByText('Kjo lidhje nuk vlen më. Kërko një të re.')).toBeVisible();
+  await page.goto('/hyr'); await page.getByLabel('Email').fill(email); await page.getByLabel('Fjalëkalimi').fill(next); await page.getByRole('button', { name: 'Hyr', exact: true }).click(); await expect(page.getByRole('heading', { name })).toBeVisible();
+  await other.close();
+});
+test('the terms can be read before accepting them', async ({ page }) => { await page.goto('/kushtet'); await expect(page.getByText('DRAFT: duhet parë nga një avokat shqiptar.')).toBeVisible(); await expect(page.getByText(/50.lekë plus 5%/)).toBeVisible(); });
 test('language switch keeps the page', async ({ page }) => {
   await page.goto('/hyr'); await expect(page.locator('html')).toHaveAttribute('lang', 'sq');
   await page.getByRole('link', { name: 'English' }).click(); await expect(page).toHaveURL(/\/en\/sign-in/); await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 test('unknown pages return 404 with a way back', async ({ page }) => { expect((await page.goto('/nuk-ekziston'))!.status()).toBe(404); await expect(page.getByRole('heading', { name: 'Kjo faqe nuk ekziston' })).toBeVisible(); });
-for (const path of ['/', '/hyr', '/regjistrohu', '/design', '/en']) for (const colorScheme of ['light', 'dark'] as const)
+for (const path of ['/', '/hyr', '/regjistrohu', '/harrova-fjalekalimin', '/shit', '/si-funksionon', '/kushtet', '/en/privacy', '/design', '/en']) for (const colorScheme of ['light', 'dark'] as const)
   test(`${path} is accessible and fits the screen (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' }); await page.goto(path); await noOverflow(page);
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();

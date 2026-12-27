@@ -1,6 +1,6 @@
 /**
- * `pnpm demo`: copies the public pages of the clean test site (`pnpm start:test`, port 3100) into `.local/demo-site`
- * as plain files for GitHub Pages. Seed data only. Accounts, selling, messages and orders need the server, so their links lead to one page that says so.
+ * `pnpm demo`: copies the public pages of the clean test site (`pnpm start:test --empty`, port 3100) into `.local/demo-site`
+ * as plain files for GitHub Pages. Shows whatever that site holds: nothing with `--empty`, seed items without it. Accounts, selling, messages and orders need the server, so their links lead to one page that says so.
  */
 import { copyFileSync, cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -13,10 +13,11 @@ import type { DemoData, DemoItem } from './search';
 
 const FROM = 'http://localhost:3100', BASE = '/the-senduk', OUT = '.local/demo-site', DEMO = `${BASE}/demo/`;
 const text = {
-  strip: 'Demo: artikujt dhe shitësit janë shembuj. Këtu nuk blihet dhe nuk shitet ende.',
-  title: 'Kjo është demo', body: 'Hyrja, shitja, mesazhet dhe porositë nuk punojnë këtu. Mund të shohësh artikujt, të kërkosh dhe të filtrosh. Artikujt dhe shitësit janë shembuj.', back: 'Shiko artikujt',
+  strip: 'Faqja po përgatitet. Ende nuk blihet dhe nuk shitet këtu.',
+  title: 'Po përgatitemi', body: 'Llogaritë, shitja, mesazhet dhe porositë nuk punojnë ende këtu.', back: 'Kthehu te kreu',
   lost: 'Kjo faqe nuk ekziston'
 };
+const info = ['/si-funksionon', '/kushtet', '/privatesia'];
 let visitor = 0;
 async function get(path: string) {
   const r = await fetch(FROM + path, { headers: { 'x-forwarded-for': `10.9.${Math.floor(visitor / 200)}.${(visitor++ % 200) + 1}` } });
@@ -34,6 +35,7 @@ function link(href: string) {
   if (path.startsWith('#')) return href;
   const [route = '', query] = path.split('?');
   if (route === '/') return `${BASE}/`;
+  if (info.includes(route)) return `${BASE}${route}/`;
   if (route === '/kerko' || /^\/(artikulli|profili)\/[^/]+$/.test(route)) return `${BASE}${route}/${query ? '?' + query.replaceAll('&', '&amp;') : ''}`;
   return DEMO;
 }
@@ -70,10 +72,10 @@ copyFileSync('src/app/icon.svg', join(OUT, 'icon.svg'));
 
 // What is on sale, and what search reads.
 const sql = postgres(readFileSync('.local/e2e.url', 'utf8'), { max: 1 });
-const rows = await sql`select l.id, l.title, c.slug, c.name_sq, c.name_en, coalesce(z.label, '') as size, l.condition, l.colours, l.price, l.city, coalesce(l.material, '') as material, l.description, p.username
+const rows = await sql`select l.id, l.title, c.slug, c.name_sq, c.name_en, coalesce(z.label, '') as size, l.condition, l.colours, l.price, l.city, l.wearer, coalesce(l.material, '') as material, l.description, p.username
   from listings l join categories c on c.id = l.category_id left join sizes z on z.id = l.size_id join profiles p on p.user_id = l.seller_id where l.status = 'active' order by l.published_at desc, l.id`;
 const others = await sql`select id from listings where status in ('reserved', 'sold')`; // still have a page, are not in search
-const sellers = await sql`select username from profiles`, synonyms = await sql<{ word: string; group: string }[]>`select word, "group" from search_synonyms`;
+const sellers = await sql`select username from profiles`, categories = await sql<{ slug: string }[]>`select slug from categories`, synonyms = await sql<{ word: string; group: string }[]>`select word, "group" from search_synonyms`;
 await sql.end();
 
 const cards = new Map<string, string>(), searchPage = await get('/kerko');
@@ -83,10 +85,10 @@ for (let page = 1; cards.size < rows.length; page++) {
   if (cards.size === before) throw new Error(`Only ${before} of ${rows.length} items found`);
 }
 const items: DemoItem[] = rows.map(r => ({
-  card: cards.get(r.id)!, category: r.slug, size: r.size, condition: r.condition, colours: r.colours, price: r.price, city: r.city,
+  card: cards.get(r.id)!, category: r.slug, size: r.size, condition: r.condition, colours: r.colours, price: r.price, city: r.city, wearer: r.wearer,
   title: fold(r.title), words: fold([r.title, r.name_sq, r.name_en, r.material, r.colours.join(' '), r.size, r.city, r.description].join(' '))
 }));
-const slugs = [...new Set(rows.map(r => r.slug as string))], sizes: DemoData['sizes'] = {}, navs: DemoData['navs'] = {};
+const slugs = categories.map(c => c.slug), sizes: DemoData['sizes'] = {}, navs: DemoData['navs'] = {};
 const nav = (html: string) => /<nav aria-label="Kategoritë"[^>]*>([\s\S]*?)<\/nav>/.exec(html)![1]!;
 for (const slug of slugs) {
   const html = clean(await get(`/kerko?category=${slug}`));
@@ -97,8 +99,8 @@ save('assets/search.js', buildSync({ entryPoints: ['scripts/demo/search.ts'], bu
 save('kerko/index.html', plain.replace('</body>', () => `<script type="application/json" id="data">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script><script src="${BASE}/assets/search.js"></script></body>`));
 
 save('index.html', clean(home));
-const pages = [...[...rows, ...others].map(r => `/artikulli/${r.id}`), ...sellers.map(s => `/profili/${s.username}`)];
+const pages = [...info, ...[...rows, ...others].map(r => `/artikulli/${r.id}`), ...sellers.map(s => `/profili/${s.username}`)];
 for (let i = 0; i < pages.length; i += 6) await Promise.all(pages.slice(i, i + 6).map(async p => save(`${p}/index.html`, clean(await get(p)))));
-const note = (title: string) => `<div class="mx-auto max-w-md pt-6"><div class="grid gap-5 bg-surface p-5 shadow-sheet sm:p-7"><h1 class="text-4xl">${title}</h1><p>${text.body}</p><a href="${BASE}/kerko/" class="${buttonClass('primary', true)}">${text.back}</a></div></div>`, shell = clean(home);
+const note = (title: string) => `<div class="mx-auto max-w-md pt-6"><div class="grid gap-5 bg-surface p-5 shadow-sheet sm:p-7"><h1 class="text-4xl">${title}</h1><p>${text.body}</p><a href="${BASE}/" class="${buttonClass('primary', true)}">${text.back}</a></div></div>`, shell = clean(home);
 save('demo/index.html', main(shell, note(text.title), text.title)); save('404.html', main(shell, note(text.lost), text.lost)); save('.nojekyll', '');
 console.log(`${pages.length + 4} pages, ${items.length} items in ${OUT}`);

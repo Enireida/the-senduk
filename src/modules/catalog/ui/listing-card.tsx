@@ -14,6 +14,6 @@ export function ListingCard({ listing: l, preload }: { listing: ListingCardData;
       {l.price !== null && <p className="price-flag kraft absolute bottom-4 -left-1 flex items-center gap-2 py-1.5 pr-3 pl-5 font-display text-lg leading-tight whitespace-nowrap"><span aria-hidden="true" className="size-2 rounded-full border-2 border-rust bg-surface" />{formatMoney(lek(l.price), locale)}</p>}
     </div>
     <h3 className="mt-3 line-clamp-2 font-sans text-base leading-snug"><Link href={{ pathname: '/item/[id]', params: { id: l.id } }} className="after:absolute after:inset-0 hover:underline">{l.title}</Link></h3>
-    <p className="mt-0.5 font-type text-sm text-muted">{[l.size, l.city].filter(Boolean).join(', ')}</p>
+    {l.size && <p className="mt-0.5 font-type text-sm text-muted">{l.size}</p>}
   </article>;
 }

@@ -23,12 +23,17 @@ beforeAll(async () => {
   await db.update(users).set({ role: 'support' }).where(eq(users.id, staff));
   jpeg = await sharp({ create: { width: 1200, height: 800, channels: 3, background: '#a3123f' } }).jpeg().withExif({ IFD0: { Make: 'SecretCam' }, IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '41/1 19/1 30/1' } }).withMetadata({ orientation: 6 }).toBuffer();
   const [gowns] = await db.select().from(categories).where(eq(categories.slug, 'gowns')), [m] = await db.select().from(sizes).where(and(eq(sizes.system, 'letter'), eq(sizes.label, 'M')));
-  input = { title: 'Fustan i gjatë', description: 'I veshur një herë, në dasmë.', brand: 'Atelie Prova', material: 'Saten', categoryId: gowns!.id, sizeId: m!.id, condition: 'very_good', colours: ['red'], measurements: { bust: 90, waist: 70, length: 150, junk: 1 }, price: 6500, parcelSize: 'medium', city: 'Tiranë' };
+  input = { title: 'Fustan i gjatë', description: 'I veshur një herë, në dasmë.', brand: 'Atelie Prova', material: 'Saten', categoryId: gowns!.id, sizeId: m!.id, condition: 'very_good', wearer: 'men', colours: ['red'], measurements: { bust: 90, waist: 70, length: 150, junk: 1 }, price: 6500, parcelSize: 'medium', city: 'Tiranë' };
 });
 afterAll(close);
 const add = (userId: string, listingId: string, bytes = jpeg) => addPhoto(deps, { userId, listingId }, bytes);
 const published = async () => { const id = await startListing(db, a, 'Tiranë'); await saveListing(db, a, id, input); await add(a, id); expect(await publishListing(db, a, id, true)).toBe('published'); return id; };
 
+it('knows who a dress is for, and asks for the rest', async () => {
+  const id = await published(), [l] = await db.select().from(listings).where(eq(listings.id, id)); expect(l!.wearer).toBe('women'); // the form said men
+  const [shoes] = await db.select().from(categories).where(eq(categories.slug, 'occasion-shoes')), [size] = await db.select().from(sizes).where(and(eq(sizes.system, 'eu_shoe'), eq(sizes.label, '43'))), pair = { ...input, categoryId: shoes!.id, sizeId: size!.id, wearer: null };
+  expect(await saveListing(db, a, id, pair)).toEqual({ errors: { wearer: 'wearer' } }); expect(await saveListing(db, a, id, { ...pair, wearer: 'men' })).toBe('saved');
+});
 describe('photos', () => {
   it('keeps pixels only: GPS and camera data are gone, rotation is applied', async () => {
     const source = await sharp(jpeg).metadata(); expect(source.exif?.includes('SecretCam')).toBe(true); expect(source.orientation).toBe(6);

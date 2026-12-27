@@ -1,8 +1,9 @@
-import { count, sql } from 'drizzle-orm';
-import { afterAll, expect, it } from 'vitest';
+import { count, inArray, sql } from 'drizzle-orm';
+import { afterAll, expect, inject, it } from 'vitest';
 import * as s from '@/shared/db/schema';
-import { seed } from '../../scripts/seed';
-import { open } from './helpers';
+import { clearDemo } from '../../scripts/clear-demo';
+import { demoUsers, seed } from '../../scripts/seed';
+import { codeOf, makeListing, makeOrder, makeUser, open } from './helpers';
 const { db, close } = open();
 afterAll(close);
 it('seeds once, with orders in every status', async () => {
@@ -10,12 +11,16 @@ it('seeds once, with orders in every status', async () => {
   const seeded = await db.select({ status: s.orders.status, n: count() }).from(s.orders).where(sql`${s.orders.number} like 'SD-%'`).groupBy(s.orders.status);
   expect(seeded).toHaveLength(s.orderStatus.enumValues.length); expect(seeded.every(r => r.n === 2)).toBe(true);
 });
-it('has no bridal items in Elbasan, also in a database filled earlier', async () => {
-  const where = sql`${s.listings.city} = 'Elbasan' and ${s.listings.categoryId} = (select id from categories where slug = 'bridal')`;
-  await db.update(s.listings).set({ city: 'Elbasan' }).where(sql`${s.listings.id} in (select l.id from listings l join listing_photos p on p.listing_id = l.id where p.path like '/seed/bridal-%')`);
-  expect((await db.select({ n: count() }).from(s.listings).where(where))[0]!.n).toBeGreaterThan(0);
-  await seed(db);
-  expect((await db.select({ n: count() }).from(s.listings).where(where))[0]!.n).toBe(0);
-  const north = await db.select({ city: s.listings.city }).from(s.listings).where(sql`${s.listings.city} in ('Rrëshen', 'Rubik') and ${s.listings.status} = 'active'`).groupBy(s.listings.city);
-  expect(north).toHaveLength(2);
+it('has no bridal items in Elbasan and some in the north', async () => {
+  const bridal = sql`${s.listings.categoryId} = (select id from categories where slug = 'bridal')`, n = async (city: string, more = sql`true`) => (await db.select({ n: count() }).from(s.listings).where(sql`${s.listings.city} = ${city} and ${s.listings.status} <> 'draft' and ${more}`))[0]!.n;
+  expect(await n('Elbasan')).toBeGreaterThan(0); expect(await n('Elbasan', bridal)).toBe(0); expect(await n('Rrëshen')).toBeGreaterThan(0); expect(await n('Rubik')).toBeGreaterThan(0);
+});
+it('takes the demo out again and leaves members alone', async () => {
+  const member = await makeUser(db), mine = await makeListing(db, member), all = async () => (await db.select({ n: count() }).from(s.users).where(inArray(s.users.id, demoUsers)))[0]!.n;
+  expect(await all()).toBe(30); expect(await clearDemo(inject('databaseUrl'))).toBe(300);
+  expect(await all()).toBe(0); expect((await db.select({ n: count() }).from(s.orders).where(sql`${s.orders.number} like 'SD-%'`))[0]!.n).toBe(0);
+  expect((await db.select().from(s.listings).where(sql`${s.listings.id} = ${mine}`))).toHaveLength(1);
+  const other = await makeOrder(db, member, await makeUser(db), mine); await db.insert(s.orderEvents).values({ orderId: other, toStatus: 'DRAFT', actorType: 'test' });
+  expect(await codeOf(db.delete(s.orderEvents).where(sql`${s.orderEvents.orderId} = ${other}`))).toBe('23001'); // history is append-only again
+  expect(await clearDemo(inject('databaseUrl'))).toBe(0);
 });

@@ -52,7 +52,7 @@ export async function saveListing(db: Database, userId: string, id: string, { br
       const [category] = input.categoryId ? await tx.select().from(categories).where(eq(categories.id, input.categoryId)) : [];
       const [size] = category?.sizeSystem && input.sizeId ? await tx.select().from(sizes).where(and(eq(sizes.id, input.sizeId), eq(sizes.system, category.sizeSystem))) : [];
       const keys = category ? (await tx.select({ key: categoryAttributes.key }).from(categoryAttributes).where(eq(categoryAttributes.categoryId, category.id))).map(a => a.key) : [];
-      await tx.update(listings).set({ ...input, material: input.material || null, brandId: brandRef, categoryId: category?.id ?? null, sizeId: size?.id ?? null, measurements: Object.fromEntries(Object.entries(input.measurements).filter(([k]) => keys.includes(k))) }).where(eq(listings.id, id));
+      await tx.update(listings).set({ ...input, material: input.material || null, brandId: brandRef, categoryId: category?.id ?? null, sizeId: size?.id ?? null, wearer: category?.wearer ?? input.wearer, measurements: Object.fromEntries(Object.entries(input.measurements).filter(([k]) => keys.includes(k))) }).where(eq(listings.id, id));
       const row = (await lockOwn(tx, userId, id))!;
       if (row.status === 'active') { const errors = await checkComplete(tx, row, minimum, true); if (Object.keys(errors).length) throw new Rejected(errors); }
       return 'saved';
