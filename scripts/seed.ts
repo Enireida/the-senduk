@@ -1,0 +1,59 @@
+import { createHash } from 'node:crypto';
+import { eq } from 'drizzle-orm';
+import { connect, type Database } from '../src/shared/db/client';
+import * as s from '../src/shared/db/schema';
+import { buyerFee } from '../src/shared/money';
+
+type Status = (typeof s.orderStatus.enumValues)[number];
+/** The route each seeded order took. Must match the state machine in docs/PLAN.md. */
+const before: Record<Status, Status[]> = (() => {
+  const start: Status[] = ['DRAFT', 'AWAITING_CONFIRMATION'], ready: Status[] = [...start, 'CONFIRMED', 'READY_TO_SHIP'], moving: Status[] = [...ready, 'IN_TRANSIT'], got: Status[] = [...moving, 'DELIVERED'];
+  return { DRAFT: [], AWAITING_CONFIRMATION: ['DRAFT'], AWAITING_PAYMENT: ['DRAFT'], EXPIRED: start, CONFIRMED: start, READY_TO_SHIP: [...start, 'CONFIRMED'], CANCELLED: [...start, 'CONFIRMED'], IN_TRANSIT: ready, DELIVERED: moving, REFUSED: moving, LOST: moving, RETURNING: [...moving, 'REFUSED'], RETURNED: [...moving, 'REFUSED', 'RETURNING'], COMPLETED: got, DISPUTED: got, REFUNDED: [...got, 'DISPUTED'] };
+})();
+const people = ['elira', 'ardit', 'mirela', 'blerim', 'anila', 'gentian', 'drita', 'ilir', 'teuta', 'arben', 'vjosa', 'luan', 'jonida', 'besnik', 'rudina', 'altin', 'majlinda', 'erion', 'valbona', 'fatos', 'ornela', 'kujtim', 'suela', 'dritan', 'albana', 'petrit', 'entela', 'sokol', 'manjola', 'genc'];
+const towns = ['Tiranë', 'Durrës', 'Shkodër', 'Korçë', 'Vlorë', 'Elbasan', 'Berat', 'Fier'];
+const kinds = [
+  { slug: 'gowns', art: 'gown', titles: ['Fustan i gjatë për mbrëmje', 'Fustan saten me shpatulla të hapura', 'Fustan për fejesë', 'Fustan i gjatë me bel të theksuar'], size: 'letter', price: [3500, 12000], parcel: 'medium' },
+  { slug: 'bridal', art: 'bridal', titles: ['Fustan nusërie me bisht të shkurtër', 'Fustan nusërie i thjeshtë', 'Fustan nusërie me dantellë'], size: 'letter', price: [15000, 60000], parcel: 'large' },
+  { slug: 'suits', art: 'suit', titles: ['Kostum dy pjesë', 'Kostum dhëndri', 'Xhaketë ceremonie'], size: 'eu_suit', price: [5000, 18000], parcel: 'medium' },
+  { slug: 'occasion-shoes', art: 'shoes', titles: ['Këpucë me takë', 'Sandale për dasmë', 'Këpucë nusërie'], size: 'eu_shoe', price: [1500, 6000], parcel: 'small' },
+  { slug: 'occasion-bags', art: 'bag', titles: ['Çantë dore për mbrëmje', 'Çantë e vogël me zinxhir'], size: 'one', price: [900, 4500], parcel: 'small' },
+  { slug: 'shawls', art: 'shawl', titles: ['Shall i endur me dorë', 'Mantel i lehtë për mbrëmje'], size: 'one', price: [800, 4000], parcel: 'small' }
+] as const;
+/** Same data on every machine. */
+const uid = (key: string) => { const h = createHash('sha256').update(key).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`; };
+const rnd = (key: string, n: number) => parseInt(createHash('sha256').update('r' + key).digest('hex').slice(0, 8), 16) % n;
+
+export async function seed(db: Database) {
+  if ((await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, uid('user0')))).length) return false;
+  const hour = 3600_000, now = Date.now(), ago = (h: number) => new Date(now - h * hour);
+  await db.transaction(async tx => {
+    const cats = await tx.select().from(s.categories), sizes = await tx.select().from(s.sizes);
+    await tx.insert(s.users).values(people.map((p, i) => ({ id: uid('user' + i), email: `${p}@example.test`, phone: `+35569${String(9000000 + i)}`, phoneVerifiedAt: ago(900), adultConfirmedAt: ago(900), createdAt: ago(1000) })));
+    await tx.insert(s.profiles).values(people.map((p, i) => ({ userId: uid('user' + i), username: p, city: towns[i % towns.length]!, bio: i % 3 ? '' : 'Shes veshje që i kam mbajtur pak dhe me kujdes.' })));
+    const rows = Array.from({ length: 300 }, (_, i) => {
+      const k = kinds[[0, 2, 3, 0, 1, 4, 0, 5][i % 8]!]!, fit = sizes.filter(z => z.system === k.size), [low, high] = k.price;
+      const status = i < 32 ? 'active' : i % 23 === 0 ? 'draft' : i % 19 === 0 ? 'hidden' : 'active';
+      return { k, row: { id: uid('listing' + i), sellerId: uid('user' + (i % 30)), status: status as 'active' | 'draft' | 'hidden', title: k.titles[rnd('t' + i, k.titles.length)]!, description: 'I veshur pak dhe i ruajtur me kujdes. Përmasat i gjen më poshtë.', categoryId: cats.find(c => c.slug === k.slug)!.id, sizeId: fit[rnd('s' + i, fit.length)]!.id, condition: (['new_with_tags', 'new_without_tags', 'very_good'] as const)[rnd('c' + i, 3)]!, colours: [['cherry', 'blue', 'yellow', 'green'][i % 4]!], price: low + Math.floor(rnd('p' + i, high - low) / 100) * 100, parcelSize: k.parcel, city: towns[(i % 30) % towns.length]!, publishedAt: status === 'draft' ? null : ago(i < 32 ? 400 + i : i / 2) } };
+    });
+    await tx.insert(s.listings).values(rows.map(r => r.row));
+    await tx.insert(s.listingPhotos).values(rows.map(({ k, row }, i) => ({ listingId: row.id, path: `/seed/${k.art}-${i % 4}.webp`, width: 900, height: 1200, position: 0, processedAt: new Date() })));
+
+    const statuses = s.orderStatus.enumValues, free = new Set<Status>(['EXPIRED', 'CANCELLED', 'RETURNED', 'REFUNDED']);
+    for (let i = 0; i < statuses.length * 2; i++) {
+      const status = statuses[i % statuses.length]!, item = rows[i]!.row, sellerId = item.sellerId, buyerId = uid('user' + ((i + 7) % 30)), orderId = uid('order' + i), path = [...before[status], status];
+      const shippingTotal = 300, fee = buyerFee(item.price, { fixed: 50, bps: 500 }), total = item.price + shippingTotal + fee, card = status === 'AWAITING_PAYMENT';
+      await tx.insert(s.orders).values({ id: orderId, number: `SD-${String(1001 + i)}`, buyerId, sellerId, status, version: path.length - 1, paymentMethod: card ? 'card' : 'cod', itemsTotal: item.price, shippingTotal, buyerFee: fee, total, feeRules: { fixed: 50, bps: 500 }, shippingAddress: { municipality: 'Tiranë', locality: 'Tiranë', landmark: 'Adresë prove' }, createdAt: ago(200 - i) });
+      await tx.insert(s.orderItems).values({ orderId, listingId: item.id, title: item.title, price: item.price, active: !free.has(status) });
+      await tx.insert(s.orderEvents).values(path.map((toStatus, n) => ({ orderId, fromStatus: path[n - 1] ?? null, toStatus, actorType: 'seed', createdAt: ago(200 - i - n * 6) })));
+      if (status === 'COMPLETED') await tx.update(s.listings).set({ status: 'sold' }).where(eq(s.listings.id, item.id));
+      else if (!free.has(status)) await tx.update(s.listings).set({ status: 'reserved' }).where(eq(s.listings.id, item.id));
+    }
+  });
+  return true;
+}
+export async function seedUrl(url: string) {
+  if (!['127.0.0.1', 'localhost'].includes(new URL(url).hostname)) throw new Error('Seed data is only for a local database.');
+  const { db, close } = connect(url, 1);
+  try { return await seed(db); } finally { await close(); }
+}

@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f4f3f7, #161019);
+  --surface: light-dark(#ffffff, #221927);
+  --ink: light-dark(#1b1420, #f4f3f7);
+  --muted: light-dark(#63596b, #b9afc1);
+  --line: light-dark(#d9d5df, #41354a);
+  --control: light-dark(#8a7f93, #87798f);
+  --brand: #a3123f; /* same in both themes: large brand areas with white text */
+  --cherry: light-dark(#a3123f, #ff8fae);
+  --on-cherry: light-dark(#ffffff, #1b1420);
+  --saffron: light-dark(#f2b632, #f2b632);
+  --on-saffron: light-dark(#1b1420, #1b1420);
+  --green: light-dark(#1f7a5a, #74d3ac);
+}
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper); --color-surface: var(--surface); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-control: var(--control);
+  --color-on-brand: #ffffff; --color-brand: var(--brand); --color-cherry: var(--cherry); --color-on-cherry: var(--on-cherry); --color-saffron: var(--saffron); --color-on-saffron: var(--on-saffron); --color-green: var(--green);
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --radius-*: initial; --radius-photo: 3px; --radius-control: 8px; --radius-sheet: 16px;
+}
+@layer base {
+  html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
+  :focus-visible, [data-focus-visible] { outline: 3px solid var(--ink); outline-offset: 2px; }
+  ::selection { background: var(--saffron); color: var(--on-saffron); }
+}
+@keyframes lid-open { from { transform: none } to { transform: translateY(-2.6rem) rotate(9deg) } }
+@keyframes rise { from { transform: translateY(70%) } to { transform: none } }
+.chest-lid { transform-origin: 100% 100%; transform: translateY(-2.6rem) rotate(9deg); animation: lid-open .7s cubic-bezier(.3, 1.3, .5, 1) both; }
+.chest-item { animation: rise .6s .3s cubic-bezier(.2, 1, .3, 1) both; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

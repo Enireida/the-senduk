@@ -1,0 +1,1 @@
+export const cities = ['Tiranë', 'Durrës', 'Vlorë', 'Shkodër', 'Elbasan', 'Fier', 'Korçë', 'Berat', 'Lushnjë', 'Kavajë', 'Pogradec', 'Gjirokastër', 'Sarandë', 'Lezhë', 'Kukës', 'Peshkopi', 'Krujë', 'Kamëz', 'Laç', 'Burrel', 'Librazhd', 'Gramsh', 'Përmet', 'Tepelenë', 'Himarë'] as const;

@@ -1,0 +1,27 @@
+# Marketplace (working name: see `src/config/brand.ts`)
+
+Second-hand occasion wear for Albania. Plan: `docs/PLAN.md`. Undecided or unverified: `docs/OPEN_QUESTIONS.md`.
+Work one phase at a time and stop for the founder's review after each.
+
+## Commands
+- `pnpm dev`: the one local command. Starts PostgreSQL 17 (`.local/pg`), migrates, seeds, runs Next.js on :3000
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `pnpm test:e2e` (needs the build)
+- `pnpm db:generate`: SQL migration from the schema. Commit it; never edit a migration that has shipped
+- MOCK sign-in stores accounts in the local database. MOCK SMS codes go to `.local/sms.log`
+
+## Conventions
+- `src/modules/<name>/{domain,application,infrastructure,ui}`. Domain is pure; application uses ports. ESLint enforces both
+- Requests read and write through `asUser()` (row-level security). `systemDb()` bypasses it: system code only
+- Money is integer lek through `@/shared/money`. Parse every input with Zod
+- All visible text is in `messages/sq.json` and `en.json`. Albanian first, informal "ti". No brand name in texts
+- Colours only through tokens in `globals.css`. New component: add it to `/design` and check 360, 768 and 1440 px
+- Next.js 16: middleware is `src/proxy.ts`. Read `node_modules/next/dist/docs` before using an API
+- Brand, layout, copy, icons and code are our own. Never copy another marketplace
+
+## Hard rules
+- No float money. No order status change outside the state machine. No provider calls outside adapters.
+- No real card, personal or production data in development or logs.
+- No fake reviews, counters, urgency or testimonials.
+- No feature called "done" while mocked: label it `MOCK`.
+- No production deployment, paid service or destructive migration without the founder's approval.
+- Fix root causes; do not weaken or delete a test to make it pass.
