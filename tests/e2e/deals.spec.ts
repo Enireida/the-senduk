@@ -39,7 +39,9 @@ test('bundle offer that expires', async ({ page: buyer, browser }) => {
   await buyer.goto(`/artikulli/${first}`); await buyer.getByRole('button', { name: 'Shto te paketa' }).click(); await buyer.getByRole('link', { name: 'Shiko paketën' }).click(); await expect(buyer.getByText('Shto edhe një artikull për të bërë ofertë.')).toBeVisible();
   await buyer.getByRole('button', { name: `Shto ${names[1]} te paketa` }).click(); await expect(buyer.getByText(/Gjithsej: 5.000.lekë/)).toBeVisible(); await healthy(buyer); await shot(buyer, 'bundle');
   await buyer.getByLabel('Oferta jote në lekë').fill('4000'); await buyer.getByRole('button', { name: 'Dërgo ofertën' }).click(); await expect(buyer.getByText('Oferta jote, 2 artikuj')).toBeVisible(); const url = buyer.url();
-  await seller.goto(url); await expect(seller.getByRole('button', { name: 'Pranoje' })).toBeVisible();
+  await seller.goto(url, { waitUntil: 'networkidle' }); await expect(seller.getByRole('button', { name: 'Pranoje' })).toBeVisible(); // opening marks the message as read, which also refreshes the page
+  // A tab in the background does not refresh itself. The seller presses a button that is out of date.
+  await seller.evaluate(() => Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }));
   await database(sql => sql`update offers set expires_at = now() - interval '1 minute' where id in (select offer_id from messages where conversation_id = ${url.split('/').pop()!})`);
   await seller.getByRole('button', { name: 'Pranoje' }).click(); await expect(seller.getByText('Skadoi')).toBeVisible(); await expect(seller.getByRole('button', { name: 'Pranoje' })).toHaveCount(0);
   await buyer.goto('/njoftimet'); await expect(buyer.getByText(/Oferta jote prej 4.000.lekë .* skadoi/)).toBeVisible(); await buyer.getByRole('button', { name: 'Shëno të gjitha si të lexuara' }).click(); await expect(buyer.getByRole('button', { name: 'Shëno të gjitha si të lexuara' })).toHaveCount(0); await expect(buyer.getByText('Ka të reja')).toHaveCount(0);

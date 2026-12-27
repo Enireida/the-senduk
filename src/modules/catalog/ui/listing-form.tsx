@@ -1,9 +1,9 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react';
-import { cities } from '@/config/cities';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/shared/ui/button';
+import { CityField } from '@/shared/ui/city-field';
 import { Choices } from '@/shared/ui/choices';
 import { Notice } from '@/shared/ui/feedback';
 import { SelectField, TextField } from '@/shared/ui/fields';
@@ -55,7 +55,7 @@ export function ListingForm({ id, live, initial, photos, options, minPrice }: { 
     <Section title={t('sale')}>
       <TextField name="price" inputMode="numeric" label={t('price')} hint={t('priceHint', { min: minPrice })} maxLength={12} defaultValue={String(initial.price ?? '')} error={err('price')} />
       <Choices name="parcelSize" legend={t('parcel')} defaultValue={initial.parcelSize ? [initial.parcelSize] : []} error={err('parcelSize')} options={parcelSizes.map(p => ({ value: p, label: t(`parcels.${p}`), text: t(`parcelText.${p}`) }))} />
-      <SelectField name="city" label={t('city')} options={cities.map(c => ({ value: c, label: c }))} defaultValue={initial.city ?? ''} placeholder={t('choose')} error={err('city')} />
+      <CityField name="city" label={t('city')} defaultValue={initial.city ?? ''} placeholder={t('choose')} error={err('city')} />
     </Section>
     <div className="grid gap-4">
       {errors.phone && <Notice tone="error">{te('phone')} <Link href="/account" className="font-semibold underline underline-offset-4">{t('verifyPhone')}</Link></Notice>}

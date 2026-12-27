@@ -1,12 +1,12 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, type ReactNode, useEffect, useRef, useState, useTransition } from 'react';
-import { cities } from '@/config/cities';
 import { Link, useRouter } from '@/i18n/navigation';
 import type { FormOptions } from '@/modules/catalog/application/read-listings';
 import { colours, conditions } from '@/modules/catalog/domain/listing';
 import { ColourDot } from '@/modules/catalog/ui/colour-dot';
 import { Button } from '@/shared/ui/button';
+import { CityField } from '@/shared/ui/city-field';
 import { Choices } from '@/shared/ui/choices';
 import { SelectField, TextField } from '@/shared/ui/fields';
 import { TornSheet } from '@/shared/ui/sheet';
@@ -92,7 +92,7 @@ function FilterForm({ search, options, onChange, onSubmit }: { search: Search; o
     <SelectField name="category" label={t('category')} defaultValue={search.category ?? ''} onChange={setSlug} options={[{ value: '', label: t('allCategories') }, ...options.categories.map(c => ({ value: c.slug, label: c.name }))]} />
     {sizes.length > 0 && <Choices key={slug} type="checkbox" name="size" legend={t('size')} columns="grid-cols-3" defaultValue={slug === search.category ? search.sizes : []} options={sizes.map(s => ({ value: s.label, label: s.label }))} />}
     <fieldset><legend className="mb-1.5 font-display text-lg">{t('price')}</legend><div className="grid grid-cols-2 gap-3"><TextField name="min" inputMode="numeric" maxLength={9} label={t('min')} defaultValue={String(search.min ?? '')} /><TextField name="max" inputMode="numeric" maxLength={9} label={t('max')} defaultValue={String(search.max ?? '')} /></div></fieldset>
-    <SelectField name="city" label={t('city')} defaultValue={search.city ?? ''} options={[{ value: '', label: t('allCities') }, ...cities.map(c => ({ value: c, label: c }))]} />
+    <CityField name="city" label={t('city')} defaultValue={search.city ?? ''} options={[{ value: '', label: t('allCities') }]} />
     <Choices type="checkbox" name="condition" legend={t('condition')} columns="" plain defaultValue={search.conditions} options={conditions.map(c => ({ value: c, label: tl(`condition.${c}`) }))} />
     <Choices type="checkbox" name="colour" legend={t('colour')} columns="grid-cols-1" plain defaultValue={search.colours} options={colours.map(c => ({ value: c, label: tl(`colour.${c}`), mark: <ColourDot colour={c} /> }))} />
     {onSubmit && <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface p-4"><Button type="submit" wide>{t('show')}</Button></div>}

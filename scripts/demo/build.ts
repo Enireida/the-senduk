@@ -25,7 +25,7 @@ async function get(path: string) {
 }
 /** Puts late parts of a streamed page where the browser would have moved them. */
 function settle(html: string) {
-  for (const [whole, n, late] of html.matchAll(/<div hidden="" id="S:(\w+)">([\s\S]*?)<\/div>(?=<script)/g))
+  for (const [whole, n, late] of html.matchAll(/<div hidden id="S:(\w+)">([\s\S]*?)<\/div>(?=<script)/g))
     html = html.replace(whole!, '').replace(new RegExp(`<!--\\$\\?--><template id="B:${n}"></template>[\\s\\S]*?<!--/\\$-->`), () => late!);
   return html;
 }
@@ -50,7 +50,7 @@ function clean(html: string) {
     .replace(/(<a [^>]*?)href="([^"]*)"/g, (_, start: string, href: string) => `${start}href="${link(href)}"`).replace(/ action="\/kerko"/g, ` action="${BASE}/kerko/"`)
     .replace('</head>', '<meta name="robots" content="noindex"></head>')
     .replace(/<body([^>]*)>/, `<body$1><p style="background:var(--cream);color:var(--ink);text-align:center;padding:.5rem 1rem;font-size:.875rem">${text.strip}</p>`);
-  const left = /(?:href|src|srcset|action)="(\/(?!the-senduk\/)[^"]*)"|localhost|_next/i.exec(html);
+  const left = /(?:href|src|srcset|action)="(\/(?!the-senduk\/)[^"]*)"|localhost|_next|<template id="B:/i.exec(html);
   if (left) throw new Error('Not rewritten: ' + html.slice(left.index, left.index + 120));
   return html;
 }
@@ -87,7 +87,7 @@ const items: DemoItem[] = rows.map(r => ({
   title: fold(r.title), words: fold([r.title, r.name_sq, r.name_en, r.material, r.colours.join(' '), r.size, r.city, r.description].join(' '))
 }));
 const slugs = [...new Set(rows.map(r => r.slug as string))], sizes: DemoData['sizes'] = {}, navs: DemoData['navs'] = {};
-const nav = (html: string) => /<header[\s\S]*?<nav[^>]*>([\s\S]*?)<\/nav>/.exec(html)![1]!;
+const nav = (html: string) => /<nav aria-label="Kategoritë"[^>]*>([\s\S]*?)<\/nav>/.exec(html)![1]!;
 for (const slug of slugs) {
   const html = clean(await get(`/kerko?category=${slug}`));
   sizes[slug] = [.../<aside[\s\S]*?<\/aside>/.exec(html)![0].matchAll(/<fieldset[\s\S]*?<\/fieldset>/g)].map(m => m[0]).find(f => f.includes('name="size"')) ?? ''; navs[slug] = nav(html);

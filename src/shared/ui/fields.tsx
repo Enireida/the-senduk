@@ -15,12 +15,14 @@ export function TextField({ label, hint, error, placeholder, multiline, ...props
     <FieldError className={errorClass}><AlertIcon size={16} />{error}</FieldError>
   </AriaTextField>;
 }
+type Option = { value: string; label: string };
 /** A native select on purpose: phones show their own fast picker. */
-export function SelectField({ label, name, options, defaultValue = '', placeholder, error, onChange }: { label: string; name: string; options: readonly { value: string; label: string }[]; defaultValue?: string; placeholder?: string; error?: string; onChange?: (value: string) => void }) {
+export function SelectField({ label, name, options = [], groups = [], defaultValue = '', placeholder, error, onChange }: { label: string; name: string; options?: readonly Option[]; groups?: readonly { label: string; options: readonly Option[] }[]; defaultValue?: string; placeholder?: string; error?: string; onChange?: (value: string) => void }) {
   const id = useId();
   return <div className="grid gap-1.5"><label htmlFor={id} className="font-semibold">{label}</label>
     <div className="relative"><select key={defaultValue} id={id} name={name} defaultValue={defaultValue} onChange={onChange && (e => onChange(e.target.value))} aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} className={`${control} appearance-none pr-11 aria-invalid:border-cherry aria-invalid:shadow-[0_0_0_1px_var(--cherry)]`}>
       {placeholder && <option value="" disabled>{placeholder}</option>}{options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {groups.map(g => <optgroup key={g.label} label={g.label}>{g.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>)}
     </select><span className="pointer-events-none absolute inset-y-0 right-3 grid place-items-center"><ChevronIcon size={20} /></span></div>
     {error && <p id={`${id}-e`} className={errorClass}><AlertIcon size={16} />{error}</p>}</div>;
 }

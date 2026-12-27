@@ -12,7 +12,7 @@ const t = messages.Search, tl = messages.Listing, data = JSON.parse(document.get
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const fill = (s: string, values: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k]));
 const safe = (s: string) => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`), money = (n: number) => formatMoney(lek(n), 'sq');
-const aside = $('main aside'), form = $<HTMLFormElement>('main aside form'), words = $<HTMLFormElement>('main form[role=search]'), q = $<HTMLInputElement>('#q'), sort = $<HTMLSelectElement>('#sort'), status = $('main [role=status]'), results = $('main [aria-busy]'), open = $<HTMLButtonElement>('main button[data-rac]:not([type=submit])'), nav = $('header nav');
+const aside = $('main aside'), form = $<HTMLFormElement>('main aside form'), words = $<HTMLFormElement>('main form[role=search]'), q = $<HTMLInputElement>('#q'), sort = $<HTMLSelectElement>('#sort'), status = $('main [role=status]'), results = $('main [aria-busy]'), open = $<HTMLButtonElement>('main button[data-rac]:not([type=submit])'), nav = $('header > nav');
 const options = [...$<HTMLSelectElement>('main aside [name=category]').options].map(o => [o.value, o.text] as const);
 const chips = document.createElement('div'); results.before(chips);
 

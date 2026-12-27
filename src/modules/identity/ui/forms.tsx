@@ -1,17 +1,16 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { startTransition, useActionState, type FormEvent, type ReactNode } from 'react';
-import { cities } from '@/config/cities';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/shared/ui/button';
+import { CityField } from '@/shared/ui/city-field';
 import { Notice } from '@/shared/ui/feedback';
-import { Checkbox, SelectField, TextField } from '@/shared/ui/fields';
+import { Checkbox, TextField } from '@/shared/ui/fields';
 import { phoneAction, registerAction, signInAction, signUpAction, updateProfileAction } from './actions';
 import type { FormState } from './form-state';
 
 type Action = (s: FormState, f: FormData) => Promise<FormState>;
 type Key = Parameters<ReturnType<typeof useTranslations<'FormErrors'>>>[0];
-const cityOptions = cities.map(c => ({ value: c, label: c }));
 function useForm(action: Action) {
   const [state, dispatch, pending] = useActionState(action, {}), t = useTranslations('FormErrors');
   // Submitting this way keeps what the person typed; plain form actions reset the fields.
@@ -30,11 +29,11 @@ export function SignUpForm() {
 }
 export function RegisterForm() {
   const t = useTranslations('Welcome'), { form, pending, error, message, state } = useForm(registerAction);
-  return <form {...form}>{message}<TextField name="username" autoComplete="username" label={t('username')} hint={t('usernameHint')} error={error('username')} /><SelectField name="city" label={t('city')} placeholder={t('chooseCity')} options={cityOptions} defaultValue={state.values?.city} error={error('city')} /><Checkbox name="terms" error={error('terms')}>{t('terms')}</Checkbox><Button type="submit" isDisabled={pending} wide>{t('submit')}</Button></form>;
+  return <form {...form}>{message}<TextField name="username" autoComplete="username" label={t('username')} hint={t('usernameHint')} error={error('username')} /><CityField name="city" label={t('city')} placeholder={t('chooseCity')} defaultValue={state.values?.city} error={error('city')} /><Checkbox name="terms" error={error('terms')}>{t('terms')}</Checkbox><Button type="submit" isDisabled={pending} wide>{t('submit')}</Button></form>;
 }
 export function ProfileForm({ city, bio }: { city: string; bio: string }) {
   const t = useTranslations('Account'), { form, pending, error, message, state } = useForm(updateProfileAction);
-  return <form {...form}>{message}<SelectField name="city" label={t('city')} options={cityOptions} defaultValue={state.values?.city ?? city} error={error('city')} /><TextField name="bio" multiline maxLength={400} label={t('bio')} hint={t('bioHint')} defaultValue={bio} error={error('bio')} /><div className="flex flex-wrap items-center gap-4"><Button type="submit" isDisabled={pending}>{t('save')}</Button>{state.success && !pending && <span role="status" className="font-semibold text-green">{t('saved')}</span>}</div></form>;
+  return <form {...form}>{message}<CityField name="city" label={t('city')} defaultValue={state.values?.city ?? city} error={error('city')} /><TextField name="bio" multiline maxLength={400} label={t('bio')} hint={t('bioHint')} defaultValue={bio} error={error('bio')} /><div className="flex flex-wrap items-center gap-4"><Button type="submit" isDisabled={pending}>{t('save')}</Button>{state.success && !pending && <span role="status" className="font-semibold text-green">{t('saved')}</span>}</div></form>;
 }
 export function PhoneForm() {
   const t = useTranslations('Phone'), { form, pending, error, message, state } = useForm(phoneAction);

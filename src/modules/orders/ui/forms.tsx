@@ -1,11 +1,11 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, startTransition, useActionState } from 'react';
-import { cities } from '@/config/cities';
 import { Button } from '@/shared/ui/button';
+import { CityField } from '@/shared/ui/city-field';
 import { Choices } from '@/shared/ui/choices';
 import { Notice } from '@/shared/ui/feedback';
-import { SelectField, TextField } from '@/shared/ui/fields';
+import { TextField } from '@/shared/ui/fields';
 import { Envelope } from '@/shared/ui/sheet';
 import type { Source } from '../application/checkout';
 import type { Address } from '../domain/address';
@@ -22,7 +22,7 @@ function AddressFields({ state, start }: { state: OrderState; start: Partial<Add
   const t = useTranslations('Address'), value = (k: keyof Address) => state.values?.[k] ?? start[k] ?? '', error = (k: keyof Address) => { const e = state.errors?.[k]; return e && t(`errors.${e}`); };
   const phone = value('phone').replace(/^\+355/, '0');
   return <div className="grid gap-5 sm:grid-cols-2"><TextField name="fullName" autoComplete="name" label={t('fullName')} defaultValue={value('fullName')} error={error('fullName')} /><TextField name="phone" type="tel" autoComplete="tel-national" label={t('phone')} defaultValue={phone} error={error('phone')} />
-    <SelectField name="municipality" label={t('municipality')} options={cities.map(c => ({ value: c, label: c }))} defaultValue={value('municipality')} error={error('municipality')} /><TextField name="locality" autoComplete="address-level3" label={t('locality')} defaultValue={value('locality')} />
+    <CityField name="municipality" label={t('municipality')} defaultValue={value('municipality')} error={error('municipality')} /><TextField name="locality" autoComplete="address-level3" label={t('locality')} defaultValue={value('locality')} />
     <TextField name="street" autoComplete="address-line1" label={t('street')} defaultValue={value('street')} error={error('street')} /><TextField name="landmark" label={t('landmark')} hint={t('landmarkHint')} defaultValue={value('landmark')} /></div>;
 }
 export function CheckoutForm({ source, expected, total, start }: { source: Source; expected: number; total: string; start: Partial<Address> }) {
