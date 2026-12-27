@@ -1,6 +1,7 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { Logo } from './brand-marks';
 import { buttonClass } from './button-class';
@@ -25,9 +26,14 @@ export function TabBar() {
       return <li key={href}><Link href={href} aria-current={on ? 'page' : undefined} className={`flex h-16 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${sell ? 'bg-cherry text-on-cherry' : on ? 'text-cherry' : 'text-muted'}`}><Icon />{t(key)}</Link></li>; })}
   </ul></nav>;
 }
+/** Same page, same filters, other language. */
+function LanguageLink() {
+  const locale = useLocale(), path = usePathname(), params = useParams(), search = useSearchParams(), other = locale === 'sq' ? 'en' : 'sq', query = Object.fromEntries([...new Set(search.keys())].map(k => [k, search.getAll(k)]));
+  // @ts-expect-error The route and its params always belong together here, which the types cannot know.
+  return <Link href={{ pathname: path, params, query }} locale={other} hrefLang={other} lang={other} className="font-semibold text-ink underline underline-offset-4">{other === 'en' ? 'English' : 'Shqip'}</Link>;
+}
 export function SiteFooter() {
-  const t = useTranslations('Footer'), locale = useLocale(), path = usePathname(), params = useParams(), other = locale === 'sq' ? 'en' : 'sq';
+  const t = useTranslations('Footer');
   return <footer className="border-t border-line"><div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-8 text-sm text-muted sm:px-6 lg:px-8"><p>{t('line')}</p>
-    {/* @ts-expect-error The route and its params always belong together here, which the types cannot know. */}
-    <Link href={{ pathname: path, params }} locale={other} hrefLang={other} lang={other} className="font-semibold text-ink underline underline-offset-4">{other === 'en' ? 'English' : 'Shqip'}</Link></div></footer>;
+    <Suspense><LanguageLink /></Suspense></div></footer>;
 }

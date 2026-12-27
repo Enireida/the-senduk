@@ -1,6 +1,6 @@
 # Marketplace for occasion wear in Albania
 
-Phase 2 of 9 (listings). Needs Node 24 and pnpm 11. Docker is not needed for local work.
+Phase 3 of 9 (search and filters). Needs Node 24 and pnpm 11. Docker is not needed for local work.
 
 ```
 pnpm install

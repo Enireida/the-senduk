@@ -16,6 +16,7 @@ Work one phase at a time and stop for the founder's review after each.
 - Requests read and write through `asUser()` (row-level security). `systemDb()` bypasses it: system code only
 - Listing status changes only in `catalog/application/manage-listing.ts` and `moderation/application/moderation.ts`; members have no database right to the column
 - Every uploaded photo goes through `processPhoto` (re-encoded, metadata gone) and is served by `/api/photos`, which checks who may see it
+- Search: `modules/search`. The address bar is the only state (`readSearch` / `toQuery`). Text columns are filled by a trigger; words are folded and cut the same way in `domain/words.ts` and in SQL `search_fold`. IDs come from two owner functions, rows are read under RLS
 - Money is integer lek through `@/shared/money`. Parse every input with Zod
 - All visible text is in `messages/sq.json` and `en.json`. Albanian first, informal "ti". No brand name in texts
 - Colours only through tokens in `globals.css`. New component: add it to `/design` and check 360, 768 and 1440 px

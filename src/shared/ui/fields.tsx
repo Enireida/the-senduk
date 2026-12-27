@@ -1,6 +1,6 @@
 'use client';
 import { Checkbox as AriaCheckbox, FieldError, Input, Label, Text, TextArea, TextField as AriaTextField, type TextFieldProps } from 'react-aria-components';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import { AlertIcon, CheckIcon, ChevronIcon } from './icons';
 
 const control = 'w-full min-h-12 rounded-control border border-control bg-surface px-3.5 py-2.5 text-ink placeholder:text-muted data-[invalid]:border-2 data-[invalid]:border-cherry';
@@ -17,7 +17,7 @@ export function TextField({ label, hint, error, placeholder, multiline, ...props
 }
 /** A native select on purpose: phones show their own fast picker. */
 export function SelectField({ label, name, options, defaultValue = '', placeholder, error, onChange }: { label: string; name: string; options: readonly { value: string; label: string }[]; defaultValue?: string; placeholder?: string; error?: string; onChange?: (value: string) => void }) {
-  const id = `f-${name}`;
+  const id = useId();
   return <div className="grid gap-1.5"><label htmlFor={id} className="font-semibold">{label}</label>
     <div className="relative"><select key={defaultValue} id={id} name={name} defaultValue={defaultValue} onChange={onChange && (e => onChange(e.target.value))} aria-invalid={!!error} aria-describedby={error ? `${id}-e` : undefined} className={`${control} appearance-none pr-11 aria-invalid:border-2 aria-invalid:border-cherry`}>
       {placeholder && <option value="" disabled>{placeholder}</option>}{options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}

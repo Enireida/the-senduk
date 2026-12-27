@@ -5,7 +5,8 @@ import { byMeasureOrder } from '../domain/listing';
 import { photosOf } from './photos';
 
 export type ListingCardData = { id: string; title: string; price: number | null; city: string | null; size: string | null; status: (typeof listings.$inferSelect)['status']; photo: { path: string; width: number; height: number } | null };
-async function cards(tx: Tx, where: SQL | undefined, limit: number, newest: SQL = desc(listings.publishedAt)): Promise<ListingCardData[]> {
+/** Every list of items goes through here, so all cards carry the same data. */
+export async function cards(tx: Tx, where: SQL | undefined, limit: number, newest: SQL = desc(listings.publishedAt)): Promise<ListingCardData[]> {
   const rows = await tx.select({ id: listings.id, title: listings.title, price: listings.price, city: listings.city, status: listings.status, size: sizes.label, path: listingPhotos.path, width: listingPhotos.width, height: listingPhotos.height })
     .from(listings).leftJoin(sizes, eq(sizes.id, listings.sizeId)).leftJoin(listingPhotos, and(eq(listingPhotos.listingId, listings.id), eq(listingPhotos.position, 0)))
     .where(where).orderBy(newest, desc(listings.id)).limit(limit);
@@ -29,11 +30,11 @@ export const getListing = (db: Database, viewerId: string | null, id: string) =>
 });
 export type ListingDetails = NonNullable<Awaited<ReturnType<typeof getListing>>>;
 
-export type FormOptions = { categories: { id: string; name: string; system: string | null; fields: { key: string; label: string; required: boolean }[] }[]; sizes: { id: string; system: string; label: string }[] };
+export type FormOptions = { categories: { id: string; slug: string; name: string; system: string | null; fields: { key: string; label: string; required: boolean }[] }[]; sizes: { id: string; system: string; label: string }[] };
 export const formOptions = (db: Database, locale: 'sq' | 'en'): Promise<FormOptions> => asUser(db, null, async tx => {
   const cats = await tx.select().from(categories).orderBy(categories.position), attrs = await tx.select().from(categoryAttributes);
   return {
-    categories: cats.map(c => ({ id: c.id, name: locale === 'sq' ? c.nameSq : c.nameEn, system: c.sizeSystem, fields: attrs.filter(a => a.categoryId === c.id).map(a => ({ key: a.key, label: locale === 'sq' ? a.labelSq : a.labelEn, required: a.required })).sort(byMeasureOrder) })),
+    categories: cats.map(c => ({ id: c.id, slug: c.slug, name: locale === 'sq' ? c.nameSq : c.nameEn, system: c.sizeSystem, fields: attrs.filter(a => a.categoryId === c.id).map(a => ({ key: a.key, label: locale === 'sq' ? a.labelSq : a.labelEn, required: a.required })).sort(byMeasureOrder) })),
     sizes: (await tx.select().from(sizes).orderBy(sizes.system, sizes.position)).map(s => ({ id: s.id, system: s.system, label: s.label }))
   };
 });

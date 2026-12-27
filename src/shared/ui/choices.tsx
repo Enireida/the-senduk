@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import { AlertIcon } from './icons';
 /** Native radios and checkboxes under our own look, so keyboard and screen readers work without extra code. */
 export function Choices({ legend, hint, name, type = 'radio', options, defaultValue = [], error, columns = 'sm:grid-cols-3', onChange }: { legend: string; hint?: string; name: string; type?: 'radio' | 'checkbox'; options: readonly { value: string; label: string; text?: string; mark?: ReactNode }[]; defaultValue?: readonly string[]; error?: string; columns?: string; onChange?: (value: string) => void }) {
-  const id = `c-${name}`;
+  const id = useId();
   return <fieldset aria-describedby={error ? `${id}-e` : hint ? `${id}-h` : undefined} data-error={error ? '' : undefined} className="min-w-0">
     <legend className="mb-1.5 font-semibold">{legend}</legend>{hint && <p id={`${id}-h`} className="mb-2 text-sm text-muted">{hint}</p>}
     <div className={`grid gap-2 ${columns}`}>{options.map(o => <label key={o.value} className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-control border bg-surface px-3.5 py-2 has-checked:border-cherry has-checked:shadow-[inset_0_0_0_1px_var(--cherry)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${error ? 'border-cherry' : 'border-control'}`}>

@@ -1,6 +1,6 @@
 'use server';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { headers } from 'next/headers';
+import { clientIp } from '@/shared/rate-limit/client-ip';
 import { redirect as redirectExternal } from 'next/navigation';
 import { z } from 'zod';
 import { brand } from '@/config/brand';
@@ -17,7 +17,6 @@ import { parseUsername } from '../domain/username';
 import { smsSender } from '../infrastructure/sms';
 import type { FormState } from './form-state';
 
-const clientIp = async () => (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
 const text = (f: FormData, k: string) => { const v = f.get(k); return typeof v === 'string' ? v : ''; };
 const credentials = z.object({ email: z.email().max(200), password: z.string().min(8).max(200) });
 const go = async (href: '/' | '/welcome' | '/account'): Promise<never> => redirect({ href, locale: await getLocale() });

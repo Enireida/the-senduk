@@ -58,3 +58,12 @@ Reservation 30 minutes; dispatch deadline 3 days for COD and 2 for card; fee rou
 - **Prohibited items:** the list needs the founder and a lawyer. Nothing checks photos automatically.
 - **Profile picture** is not built. Reviews on the profile come with phase 6.
 - **Old removed or hidden items** keep their photos in storage. A retention period is needed (Law 124/2024).
+
+## Left open by phase 3
+
+- **Synonyms and word endings** were written by us (`drizzle/0006_search_rules.sql`, `modules/search/domain/words.ts`). A native reader should add regional words.
+- **Only available items** appear in search. Reserved and sold ones do not. Our choice: does the founder agree?
+- **Favourites and saved searches** have tables but no screens yet. They were not part of the phase as asked. Saved search alerts need the notifications of phase 4.
+- **Brand** is found by typing it, there is no brand filter: brand names are free text until someone approves a list.
+- **Measurements** (bust, waist, length) are not a filter yet. For occasion wear this may matter more than the label size.
+- **Search limit:** 240 pages a minute for one IP address. Mobile networks share addresses, so watch this after launch.

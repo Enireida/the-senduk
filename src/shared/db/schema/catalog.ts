@@ -1,7 +1,9 @@
 import { sql } from 'drizzle-orm';
-import { type AnyPgColumn, boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { type AnyPgColumn, boolean, check, customType, index, integer, jsonb, pgEnum, pgTable, primaryKey, smallint, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { amount, at, createdAt, id, updatedAt } from './_columns';
 import { users } from './identity';
+
+const tsvector = customType<{ data: string }>({ dataType: () => 'tsvector' });
 
 export const listingStatus = pgEnum('listing_status', ['draft', 'active', 'reserved', 'sold', 'hidden', 'removed']);
 /** Best to worst. Anything after `very_good` needs a defect photo. */
@@ -53,6 +55,9 @@ export const listings = pgTable('listings', {
   currency: text('currency').notNull().default('ALL'),
   parcelSize: parcelSize('parcel_size'),
   city: text('city'),
+  /** Both filled by a database trigger, never by the app (drizzle/0006_search_rules.sql). */
+  searchText: text('search_text').notNull().default(''),
+  searchVector: tsvector('search_vector').notNull().default(''),
   publishedAt: at('published_at'),
   reservedUntil: at('reserved_until'),
   createdAt: createdAt(),
@@ -60,10 +65,14 @@ export const listings = pgTable('listings', {
 }, t => [
   index('listings_feed_idx').on(t.status, t.publishedAt.desc(), t.id),
   index('listings_seller_idx').on(t.sellerId, t.status),
+  index('listings_search_idx').using('gin', t.searchVector),
   index('listings_category_idx').on(t.categoryId, t.status),
   check('listings_price_positive', sql`${t.price} is null or ${t.price} > 0`),
   check('listings_complete_when_public', sql`${t.status} in ('draft','hidden','removed') or (${t.title} <> '' and ${t.categoryId} is not null and ${t.condition} is not null and ${t.price} is not null and ${t.parcelSize} is not null and ${t.city} is not null and ${t.publishedAt} is not null)`)
 ]);
+
+/** Words that mean the same when searching. One row per word; words in the same group find each other. */
+export const searchSynonyms = pgTable('search_synonyms', { word: text('word').primaryKey(), group: text('group').notNull() });
 
 export const listingPhotos = pgTable('listing_photos', {
   id: id(),

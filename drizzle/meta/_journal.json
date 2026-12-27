@@ -36,6 +36,20 @@
       "when": 1798363140057,
       "tag": "0004_listing_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798365022180,
+      "tag": "0005_search",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798365026283,
+      "tag": "0006_search_rules",
+      "breakpoints": true
     }
   ]
 }
