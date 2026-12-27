@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { and, eq, like } from 'drizzle-orm';
 import { connect, type Database } from '../src/shared/db/client';
 import * as s from '../src/shared/db/schema';
 import { buyerFee } from '../src/shared/money';
+import { photos } from './demo-photos.json';
 
 type Status = (typeof s.orderStatus.enumValues)[number];
 /** The route each seeded order took. Must match the state machine in docs/PLAN.md. */
@@ -13,32 +14,50 @@ const before: Record<Status, Status[]> = (() => {
 const people = ['elira', 'ardit', 'mirela', 'blerim', 'anila', 'gentian', 'drita', 'ilir', 'teuta', 'arben', 'vjosa', 'luan', 'jonida', 'besnik', 'rudina', 'altin', 'majlinda', 'erion', 'valbona', 'fatos', 'ornela', 'kujtim', 'suela', 'dritan', 'albana', 'petrit', 'entela', 'sokol', 'manjola', 'genc'];
 const towns = ['Tiranë', 'Durrës', 'Shkodër', 'Korçë', 'Vlorë', 'Elbasan', 'Berat', 'Fier'];
 const kinds = [
-  { slug: 'gowns', art: 'gown', titles: ['Fustan i gjatë për mbrëmje', 'Fustan saten me shpatulla të hapura', 'Fustan për fejesë', 'Fustan i gjatë me bel të theksuar'], size: 'letter', price: [3500, 12000], parcel: 'medium' },
-  { slug: 'bridal', art: 'bridal', titles: ['Fustan nusërie me bisht të shkurtër', 'Fustan nusërie i thjeshtë', 'Fustan nusërie me dantellë'], size: 'letter', price: [15000, 60000], parcel: 'large' },
-  { slug: 'suits', art: 'suit', titles: ['Kostum dy pjesë', 'Kostum dhëndri', 'Xhaketë ceremonie'], size: 'eu_suit', price: [5000, 18000], parcel: 'medium' },
-  { slug: 'occasion-shoes', art: 'shoes', titles: ['Këpucë me takë', 'Sandale për dasmë', 'Këpucë nusërie'], size: 'eu_shoe', price: [1500, 6000], parcel: 'small' },
-  { slug: 'occasion-bags', art: 'bag', titles: ['Çantë dore për mbrëmje', 'Çantë e vogël me zinxhir'], size: 'one', price: [900, 4500], parcel: 'small' },
-  { slug: 'shawls', art: 'shawl', titles: ['Shall i endur me dorë', 'Mantel i lehtë për mbrëmje'], size: 'one', price: [800, 4000], parcel: 'small' }
+  { slug: 'gowns', art: 'gown', size: 'letter', price: [3500, 12000], parcel: 'medium' },
+  { slug: 'bridal', art: 'bridal', size: 'letter', price: [15000, 60000], parcel: 'large' },
+  { slug: 'suits', art: 'suit', size: 'eu_suit', price: [5000, 18000], parcel: 'medium' },
+  { slug: 'occasion-shoes', art: 'shoes', size: 'eu_shoe', price: [1500, 6000], parcel: 'small' },
+  { slug: 'occasion-bags', art: 'bag', size: 'one', price: [900, 4500], parcel: 'small' },
+  { slug: 'shawls', art: 'shawl', size: 'one', price: [800, 4000], parcel: 'small' }
 ] as const;
 const measures: Record<string, [string, number, number][]> = { gowns: [['bust', 80, 110], ['waist', 62, 92], ['length', 110, 160]], bridal: [['bust', 80, 110], ['waist', 62, 92], ['length', 140, 170]], suits: [['chest', 92, 120], ['sleeve', 60, 68]], 'occasion-shoes': [['heel', 4, 11]], 'occasion-bags': [['width', 18, 32]], shawls: [['length', 150, 210]] };
+const order = [0, 2, 3, 0, 1, 4, 0, 5], COUNT = 300;
+/** The kind of item number `i`, with a real photo of such a thing and the title and colour that belong to it. */
+const demo = (i: number) => {
+  const kind = order[i % 8]!, k = kinds[kind]!, same = (list: number[]) => list.filter(o => o === kind).length, mine = photos.filter(p => p.file.startsWith(`${k.art}-`));
+  return { k, photo: mine[(Math.floor(i / 8) * same(order) + same(order.slice(0, i % 8))) % mine.length]! };
+};
 /** Same data on every machine. */
 const uid = (key: string) => { const h = createHash('sha256').update(key).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`; };
 const rnd = (key: string, n: number) => parseInt(createHash('sha256').update('r' + key).digest('hex').slice(0, 8), 16) % n;
 
+/** For databases filled before the real photos came: demo items get their photo, title and colour. Touches nothing else. */
+async function refresh(db: Database) {
+  const [first] = await db.select({ title: s.listings.title }).from(s.listings).where(eq(s.listings.id, uid('listing0')));
+  if (!first || first.title === demo(0).photo.title) return;
+  await db.transaction(async tx => {
+    for (let i = 0; i < COUNT; i++) {
+      const { photo } = demo(i), id = uid('listing' + i);
+      await tx.update(s.listings).set({ title: photo.title, colours: [photo.colour] }).where(eq(s.listings.id, id));
+      await tx.update(s.listingPhotos).set({ path: `/seed/${photo.file}.webp` }).where(and(eq(s.listingPhotos.listingId, id), like(s.listingPhotos.path, '/seed/%')));
+    }
+  });
+}
 export async function seed(db: Database) {
-  if ((await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, uid('user0')))).length) return false;
+  if ((await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.id, uid('user0')))).length) { await refresh(db); return false; }
   const hour = 3600_000, now = Date.now(), ago = (h: number) => new Date(now - h * hour);
   await db.transaction(async tx => {
     const cats = await tx.select().from(s.categories), sizes = await tx.select().from(s.sizes);
     await tx.insert(s.users).values(people.map((p, i) => ({ id: uid('user' + i), email: `${p}@example.test`, phone: `+35569${String(9000000 + i)}`, phoneVerifiedAt: ago(900), adultConfirmedAt: ago(900), createdAt: ago(1000) })));
     await tx.insert(s.profiles).values(people.map((p, i) => ({ userId: uid('user' + i), username: p, city: towns[i % towns.length]!, bio: i % 3 ? '' : 'Shes veshje që i kam mbajtur pak dhe me kujdes.' })));
-    const rows = Array.from({ length: 300 }, (_, i) => {
-      const k = kinds[[0, 2, 3, 0, 1, 4, 0, 5][i % 8]!]!, fit = sizes.filter(z => z.system === k.size), [low, high] = k.price;
+    const rows = Array.from({ length: COUNT }, (_, i) => {
+      const { k, photo } = demo(i), fit = sizes.filter(z => z.system === k.size), [low, high] = k.price;
       const status = i < 32 ? 'active' : i % 23 === 0 ? 'draft' : i % 19 === 0 ? 'hidden' : 'active';
-      return { k, row: { id: uid('listing' + i), sellerId: uid('user' + (i % 30)), status: status as 'active' | 'draft' | 'hidden', title: k.titles[rnd('t' + i, k.titles.length)]!, description: 'I veshur pak dhe i ruajtur me kujdes. Përmasat i gjen më poshtë.', measurements: Object.fromEntries((measures[k.slug] ?? []).map(([key, from, to]) => [key, from + rnd(key + i, to - from)])), material: ['Saten', 'Pambuk', 'Mëndafsh', null][rnd('m' + i, 4)], categoryId: cats.find(c => c.slug === k.slug)!.id, sizeId: fit[rnd('s' + i, fit.length)]!.id, condition: (['new_with_tags', 'new_without_tags', 'very_good'] as const)[rnd('c' + i, 3)]!, colours: [['cherry', 'blue', 'yellow', 'green'][i % 4]!], price: low + Math.floor(rnd('p' + i, high - low) / 100) * 100, parcelSize: k.parcel, city: towns[(i % 30) % towns.length]!, publishedAt: status === 'draft' ? null : ago(i < 32 ? 400 + i : i / 2) } };
+      return { photo, row: { id: uid('listing' + i), sellerId: uid('user' + (i % 30)), status: status as 'active' | 'draft' | 'hidden', title: photo.title, description: 'I veshur pak dhe i ruajtur me kujdes. Përmasat i gjen më poshtë.', measurements: Object.fromEntries((measures[k.slug] ?? []).map(([key, from, to]) => [key, from + rnd(key + i, to - from)])), material: ['Saten', 'Pambuk', 'Mëndafsh', null][rnd('m' + i, 4)], categoryId: cats.find(c => c.slug === k.slug)!.id, sizeId: fit[rnd('s' + i, fit.length)]!.id, condition: (['new_with_tags', 'new_without_tags', 'very_good'] as const)[rnd('c' + i, 3)]!, colours: [photo.colour], price: low + Math.floor(rnd('p' + i, high - low) / 100) * 100, parcelSize: k.parcel, city: towns[(i % 30) % towns.length]!, publishedAt: status === 'draft' ? null : ago(i < 32 ? 400 + i : i / 2) } };
     });
     await tx.insert(s.listings).values(rows.map(r => r.row));
-    await tx.insert(s.listingPhotos).values(rows.map(({ k, row }, i) => ({ listingId: row.id, path: `/seed/${k.art}-${i % 4}.webp`, width: 900, height: 1200, position: 0, processedAt: new Date() })));
+    await tx.insert(s.listingPhotos).values(rows.map(({ photo, row }) => ({ listingId: row.id, path: `/seed/${photo.file}.webp`, width: 900, height: 1200, position: 0, processedAt: new Date() })));
 
     await tx.insert(s.reports).values([40, 41, 45].map((n, i) => ({ reporterId: uid('user' + ((n + 3) % 30)), listingId: uid('listing' + n), reason: ['counterfeit', 'wrong_info', 'stolen_photos'][i]!, details: i ? '' : 'Etiketa nuk duket origjinale.' })));
     const statuses = s.orderStatus.enumValues, free = new Set<Status>(['EXPIRED', 'CANCELLED', 'RETURNED', 'REFUNDED']);

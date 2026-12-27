@@ -19,11 +19,13 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "staff": "tsx scripts/staff.ts",
-    "seed:images": "tsx scripts/make-placeholders.ts"
+    "seed:images": "tsx scripts/demo-photos.ts"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
-    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/hanken-grotesk": "^6.0.0",
+    "@fontsource/caprasimo": "^6.0.0",
+    "@fontsource/mr-dafoe": "^6.0.0",
+    "@fontsource/special-elite": "^6.0.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
     "drizzle-orm": "0.45.4",

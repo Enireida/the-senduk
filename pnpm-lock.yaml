@@ -8,10 +8,16 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/bricolage-grotesque':
+      '@fontsource-variable/hanken-grotesk':
         specifier: ^6.0.0
         version: 6.0.0
-      '@fontsource-variable/figtree':
+      '@fontsource/caprasimo':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/mr-dafoe':
+        specifier: ^6.0.0
+        version: 6.0.0
+      '@fontsource/special-elite':
         specifier: ^6.0.0
         version: 6.0.0
       '@supabase/ssr':
@@ -750,11 +756,17 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@fontsource-variable/bricolage-grotesque@6.0.0':
-    resolution: {integrity: sha512-9A6haun74vEn924iMR46VtYZMO1wtHG3RLl6UK4g1Wd+1PP2ZIYzDz8do2VvQ75+12tywg4o8qHcCMIh9G4NIg==}
+  '@fontsource-variable/hanken-grotesk@6.0.0':
+    resolution: {integrity: sha512-sVO95FnG5UXGia0PJbsV6Gcu5UDbvlSMWw9kBfS2QLZinXQUIdTikhVhK9xZMR7yU61C+nTSFd62bDMJvKbYQg==}
 
-  '@fontsource-variable/figtree@6.0.0':
-    resolution: {integrity: sha512-fJjZUuNjKa3b/zyJzZC6+47M28sVtfJbaQjHziDSazPwhd+YpV9M967ygkPwVSvm6KHoZWBLG1aOruprrYh2Iw==}
+  '@fontsource/caprasimo@6.0.0':
+    resolution: {integrity: sha512-X6FgMVaQ2fHDEt0vV9VE3F3Oj5uXiePZISujB9lja93C+hukLo2iZX6/IPCyQaOSiPwtsmkfpiS8CvP2raKC5w==}
+
+  '@fontsource/mr-dafoe@6.0.0':
+    resolution: {integrity: sha512-eqV9+ejdMkwMMQYqqT5pBaGC0ozjGUwL8UUrsl9/aquDZ7pAwov3AnrFuM3j8kVERmQSeL2QkoPmP5Spghw4LA==}
+
+  '@fontsource/special-elite@6.0.0':
+    resolution: {integrity: sha512-zM5+OO+f9zuxMZytiAk1fw0y+te/p+6Og3bQiYke7uu0MPTk6tLYgWmz/O/m+3Mta4QBPNC/l31uWikzIzueMg==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -3927,9 +3939,13 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@fontsource-variable/bricolage-grotesque@6.0.0': {}
+  '@fontsource-variable/hanken-grotesk@6.0.0': {}
 
-  '@fontsource-variable/figtree@6.0.0': {}
+  '@fontsource/caprasimo@6.0.0': {}
+
+  '@fontsource/mr-dafoe@6.0.0': {}
+
+  '@fontsource/special-elite@6.0.0': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 

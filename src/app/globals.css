@@ -1,36 +1,66 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/bricolage-grotesque';
-@import '@fontsource-variable/figtree';
+@import '@fontsource/caprasimo/400.css';
+@import '@fontsource/special-elite/400.css';
+@import '@fontsource/mr-dafoe/400.css';
+@import '@fontsource-variable/hanken-grotesk';
 
+/* One look on purpose: old paper, sewn labels and cardboard tags. There is no dark version. */
 :root {
-  color-scheme: light dark;
-  --paper: light-dark(#f4f3f7, #161019);
-  --surface: light-dark(#ffffff, #221927);
-  --ink: light-dark(#1b1420, #f4f3f7);
-  --muted: light-dark(#63596b, #b9afc1);
-  --line: light-dark(#d9d5df, #41354a);
-  --control: light-dark(#8a7f93, #87798f);
-  --brand: #a3123f; /* same in both themes: large brand areas with white text */
-  --cherry: light-dark(#a3123f, #ff8fae);
-  --on-cherry: light-dark(#ffffff, #1b1420);
-  --saffron: light-dark(#f2b632, #f2b632);
-  --on-saffron: light-dark(#1b1420, #1b1420);
-  --green: light-dark(#1f7a5a, #74d3ac);
+  color-scheme: light;
+  --paper: #f3e3be;
+  --surface: #fffbee; /* sheets, cards and controls */
+  --wash: #fbefc4; /* quiet areas */
+  --ink: #2a1220;
+  --muted: #5e3c4b;
+  --line: #d9be8c;
+  --control: #2a1220;
+  --cherry: #a3123f;
+  --cream: #ffeb9c;
+  --pink: #f18ab8;
+  --green: #1c6044;
+  --rust: #7a2e12;
+  --focus: var(--ink);
 }
 @theme inline {
   --color-*: initial;
-  --color-paper: var(--paper); --color-surface: var(--surface); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-control: var(--control);
-  --color-on-brand: #ffffff; --color-brand: var(--brand); --color-cherry: var(--cherry); --color-on-cherry: var(--on-cherry); --color-saffron: var(--saffron); --color-on-saffron: var(--on-saffron); --color-green: var(--green);
-  --font-sans: 'Figtree Variable', system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --radius-*: initial; --radius-photo: 3px; --radius-control: 8px; --radius-sheet: 16px;
+  --color-transparent: transparent;
+  --color-paper: var(--paper); --color-surface: var(--surface); --color-wash: var(--wash); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-control: var(--control);
+  --color-on-brand: #ffffff; --color-brand: var(--cherry); --color-cherry: var(--cherry); --color-on-cherry: #ffffff; --color-saffron: var(--cream); --color-on-saffron: var(--ink); --color-pink: var(--pink); --color-green: var(--green); --color-rust: var(--rust);
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Caprasimo', 'Cooper Black', serif;
+  --font-type: 'Special Elite', 'Courier New', monospace;
+  --font-script: 'Mr Dafoe', cursive;
+  --radius-*: initial; --radius-photo: 0px; --radius-control: 3px; --radius-card: 8px;
+  --shadow-sheet: 0 1px 3px rgb(70 35 10 / .3), 0 8px 18px rgb(70 35 10 / .12);
 }
 @layer base {
-  html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  html { background: var(--paper) url('/ui/leter.webp') 0 0 / 640px; color: var(--ink); -webkit-text-size-adjust: 100%; font-synthesis: none; }
   body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
-  :focus-visible, [data-focus-visible] { outline: 3px solid var(--ink); outline-offset: 2px; }
-  ::selection { background: var(--saffron); color: var(--on-saffron); }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.1; text-wrap: balance; }
+  h1 { color: var(--cherry); }
+  input, select, textarea { font-family: var(--font-type); }
+  :focus-visible, [data-focus-visible] { outline: 3px solid var(--focus); outline-offset: 2px; }
+  ::selection { background: var(--pink); color: var(--ink); }
+}
+@layer components {
+  .on-ink { --focus: var(--cream); background: var(--ink); color: #fff; }
+  /* From one edge of the window to the other, inside the centred page. The page wrapper is the container. */
+  .bleed { margin-inline: calc(50% - 50cqw); }
+  /* A label sewn on: the seam is the border, the cloth goes on around it. */
+  .sewn { margin: 5px; border: 2px dashed var(--seam); border-radius: 3px; background: var(--cloth); color: var(--thread); box-shadow: 0 0 0 5px var(--cloth), 0 4px 0 5px rgb(70 35 10 / .3); }
+  .sewn:is(:focus-visible, [data-focus-visible]) { outline-offset: 7px; }
+  .sewn-wide { width: calc(100% - 10px); }
+  .kraft { background: #d9b27c url('/ui/karton.webp') 0 0 / 420px; }
+  /* A sheet torn from a pad: teeth above and below. The shadow sits on the wrapper because the mask would cut it. */
+  .torn-shade { filter: drop-shadow(0 2px 1px rgb(70 35 10 / .28)) drop-shadow(0 10px 14px rgb(70 35 10 / .14)); }
+  .torn { --teeth: conic-gradient(from 135deg at top, transparent, #000 1deg 89deg, transparent 90deg) top / 18px 51% repeat-x, conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) bottom / 18px 51% repeat-x; -webkit-mask: var(--teeth); mask: var(--teeth); background: var(--surface); padding-block: 2.1rem 2.35rem; }
+  .garment-tag { clip-path: polygon(36px 0, calc(100% - 36px) 0, 100% 36px, 100% 100%, 0 100%, 0 36px); }
+  .price-flag { clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); }
+  .airmail { background: repeating-linear-gradient(-45deg, var(--cherry) 0 14px, var(--surface) 14px 28px, var(--ink) 28px 42px, var(--surface) 42px 56px); }
+  .tape-measure { background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 60px) 0 0 / 100% 14px no-repeat, repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 12px) 0 0 / 100% 8px no-repeat, #f3cb52; }
+  .member-card { background: repeating-linear-gradient(transparent 0 37px, rgb(163 18 63 / .2) 37px 38px) 0 88px no-repeat, var(--wash); }
+  .rail { background: linear-gradient(#6d5a50, #d8c7ae 35%, #7d685a 60%, #3d2c28); box-shadow: 0 5px 6px rgb(70 35 10 / .28); }
+  .grain-pink { background: var(--pink) url('/ui/roze.webp') center / cover; }
 }
 @keyframes lid-open { from { transform: none } to { transform: translateY(-2.6rem) rotate(9deg) } }
 @keyframes rise { from { transform: translateY(70%) } to { transform: none } }

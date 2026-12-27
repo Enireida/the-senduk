@@ -6,6 +6,7 @@ import { Button } from '@/shared/ui/button';
 import { Choices } from '@/shared/ui/choices';
 import { Notice } from '@/shared/ui/feedback';
 import { SelectField, TextField } from '@/shared/ui/fields';
+import { Envelope } from '@/shared/ui/sheet';
 import type { Source } from '../application/checkout';
 import type { Address } from '../domain/address';
 import { cancelReasons } from '../domain/order-machine';
@@ -26,11 +27,11 @@ function AddressFields({ state, start }: { state: OrderState; start: Partial<Add
 }
 export function CheckoutForm({ source, expected, total, start }: { source: Source; expected: number; total: string; start: Partial<Address> }) {
   const t = useTranslations('Checkout'), { state, pending, form, problem } = useOrderForm(placeAction.bind(null, source, expected));
-  return <form {...form} className="grid gap-6">{problem}<div><h2 className="text-2xl">{t('address')}</h2><p className="mt-1 text-muted">{t('private')}</p></div><AddressFields state={state} start={start} /><Button type="submit" wide isDisabled={pending}>{t('submit', { total })}</Button></form>;
+  return <form {...form} className="grid gap-6">{problem}<div><h2 className="text-2xl">{t('address')}</h2><p className="mt-1 text-muted">{t('private')}</p></div><Envelope><AddressFields state={state} start={start} /></Envelope><Button type="submit" wide isDisabled={pending}>{t('submit', { total })}</Button></form>;
 }
 export function PrepareForm({ orderId, start }: { orderId: string; start: Partial<Address> }) {
   const t = useTranslations('Order'), { state, pending, form, problem } = useOrderForm(prepareAction.bind(null, orderId));
-  return <form {...form} className="grid gap-5">{problem}<div><h2 className="text-2xl">{t('pickup')}</h2><p className="mt-1 text-muted">{t('pickupText')}</p></div><AddressFields state={state} start={start} /><div><Button type="submit" isDisabled={pending}>{t('prepare')}</Button></div></form>;
+  return <form {...form} className="grid gap-5">{problem}<div><h2 className="text-2xl">{t('pickup')}</h2><p className="mt-1 text-muted">{t('pickupText')}</p></div><Envelope><AddressFields state={state} start={start} /></Envelope><div><Button type="submit" isDisabled={pending}>{t('prepare')}</Button></div></form>;
 }
 export function CodeForm({ orderId, phone }: { orderId: string; phone: string }) {
   const t = useTranslations('Order'), { state, pending, form, problem } = useOrderForm(codeAction.bind(null, orderId));

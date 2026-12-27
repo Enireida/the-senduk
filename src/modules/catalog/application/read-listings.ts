@@ -31,6 +31,8 @@ export const getListing = (db: Database, viewerId: string | null, id: string) =>
 export type ListingDetails = NonNullable<Awaited<ReturnType<typeof getListing>>>;
 
 export type FormOptions = { categories: { id: string; slug: string; name: string; system: string | null; fields: { key: string; label: string; required: boolean }[] }[]; sizes: { id: string; system: string; label: string }[] };
+/** Names for menus and the home page, in their fixed order. */
+export const categoryLinks = (db: Database, locale: 'sq' | 'en') => asUser(db, null, async tx => (await tx.select().from(categories).orderBy(categories.position)).map(c => ({ slug: c.slug, name: locale === 'sq' ? c.nameSq : c.nameEn })));
 export const formOptions = (db: Database, locale: 'sq' | 'en'): Promise<FormOptions> => asUser(db, null, async tx => {
   const cats = await tx.select().from(categories).orderBy(categories.position), attrs = await tx.select().from(categoryAttributes);
   return {

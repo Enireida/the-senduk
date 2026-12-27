@@ -6,7 +6,7 @@ Nothing here may be guessed in code. Until answered, the default applies behind 
 
 | # | Question | Default if you agree |
 |---|---|---|
-| 1 | Where does the repository live? | new repository at `C:\Users\reida\Projects\senduk`, outside OneDrive |
+| 1 | Where does the repository live? | own repository, outside OneDrive |
 | 2 | Install Docker Desktop for the local database? | yes; the alternative is a Supabase cloud development project |
 | 3 | Launch category? | occasion and wedding wear |
 

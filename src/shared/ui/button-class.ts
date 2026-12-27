@@ -1,11 +1,12 @@
 import { cx } from './cx';
-export type ButtonLook = 'primary' | 'accent' | 'secondary' | 'quiet';
+export type ButtonLook = 'primary' | 'accent' | 'pink' | 'secondary' | 'quiet';
 const looks: Record<ButtonLook, string> = {
-  primary: 'bg-cherry text-on-cherry hover:brightness-110 pressed:brightness-90',
-  accent: 'bg-saffron text-on-saffron hover:brightness-105', // on brand-coloured areas
-  secondary: 'border-2 border-ink text-ink hover:bg-ink hover:text-paper',
-  quiet: 'text-ink underline underline-offset-4 decoration-control hover:decoration-ink'
+  primary: 'sewn [--cloth:var(--cherry)] [--thread:#fff] [--seam:rgb(255_255_255/.75)]',
+  accent: 'sewn [--cloth:var(--cream)] [--thread:var(--ink)] [--seam:rgb(42_18_32/.55)]',
+  pink: 'sewn [--cloth:var(--pink)] [--thread:var(--ink)] [--seam:rgb(42_18_32/.6)]',
+  secondary: 'sewn [--cloth:var(--surface)] [--thread:var(--ink)] [--seam:rgb(42_18_32/.5)]',
+  quiet: 'text-ink underline underline-offset-4 decoration-1 hover:decoration-2'
 };
 /** Shared by real buttons and by links that look like buttons. */
 export const buttonClass = (look: ButtonLook = 'primary', wide = false) =>
-  cx('inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control py-2.5 text-center font-semibold no-underline disabled:cursor-default disabled:opacity-60', look === 'quiet' ? 'px-1 -mx-1' : 'px-5', looks[look], wide && 'w-full');
+  cx('inline-flex min-h-11.5 cursor-pointer items-center justify-center gap-2 py-1.5 text-center font-semibold no-underline disabled:cursor-default disabled:opacity-60', look === 'quiet' ? 'px-1 -mx-1' : 'px-5 hover:brightness-105 pressed:brightness-90', looks[look], wide && (look === 'quiet' ? 'w-full' : 'sewn-wide'));

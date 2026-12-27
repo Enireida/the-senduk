@@ -1,4 +1,4 @@
-# Senduk: build plan
+# The Senduk: build plan
 
 Status: **waiting for founder approval.** No application code has been written for this plan.
 Checked on 2026-12-27. Facts marked [V] were verified that day in official docs, the npm registry or on this machine. Everything else is a proposal.
@@ -17,7 +17,7 @@ Checked on 2026-12-27. Facts marked [V] were verified that day in official docs,
 4. **Buyers cannot cancel before confirming.** Proposed addition: `AWAITING_CONFIRMATION | AWAITING_PAYMENT -> CANCELLED`.
 5. **TypeScript must be 6.0.x, not latest.** Latest is 7.1.2, but typescript-eslint 8.77 accepts only versions below 6.1 [V]. Revisit when it adds support.
 6. **This machine has no Docker** [V]. Supabase's local stack needs a container runtime on Windows [V].
-7. **The Git root is `C:\Users\reida`** [V], so commits and CI would cover the whole user folder. Senduk needs its own repository.
+7. **The Git root is the user folder** [V], so commits and CI would cover the whole user folder. Senduk needs its own repository.
 
 ## 2. Architecture
 
@@ -138,21 +138,31 @@ Signature is HMAC-SHA256 over `timestamp.rawBody`, with a 5 minute tolerance. An
 
 ## 6. Design
 
-The tokens from the brief are adopted. Contrast against WCAG AA (4.5:1 for text):
+The founder replaced the first look on 2026-12-27 with an old market stall: paper ground, framed photos, cardboard price tags, sewn labels, torn receipts and an airmail envelope for the address. The brand name is The Senduk.
+
+- Fonts: Caprasimo for headings and prices, Hanken Grotesk for reading, Special Elite for small details, Mr Dafoe for short script lines.
+- One light look on purpose. There is no dark version.
+- Only our own demo and shop pictures are toned like old film. Members' photos keep their true colours.
+
+Contrast of the base colours against WCAG AA (4.5:1 for text, 3:1 for large text):
 
 | Text | Background | Ratio | AA |
 |---|---|---|---|
-| ink | paper | 16.28 | pass |
-| cherry | paper | 7.00 | pass |
+| ink | paper | 13.72 | pass |
+| ink | surface | 16.82 | pass |
+| ink | kraft | 8.80 | pass |
+| ink | pink | 7.52 | pass |
+| ink | cream | 14.61 | pass |
+| muted | paper | 7.44 | pass |
+| cherry | paper | 6.09 | pass |
+| cherry | surface | 7.47 | pass |
+| cherry | pink | 3.34 | large text only |
 | white | cherry | 7.73 | pass |
-| green | paper | 4.76 | pass |
-| white | green | 5.26 | pass |
-| ink | saffron | 9.86 | pass |
-| saffron | white | 1.82 | fail |
-| cherry | ink | 2.32 | fail |
-| green | ink | 3.41 | fail |
+| cream | ink | 14.61 | pass |
+| pink | ink | 7.52 | pass |
+| green | surface | 7.23 | pass |
 
-Saffron is therefore for shapes and for backgrounds under ink text, never for text on light surfaces. Dark mode needs its own lighter cherry and green. The layout, icons and woven band will be drawn for Senduk. `/design` is built and reviewed at 360, 768 and 1440 px before any page.
+`/design` shows every component and is reviewed at 360, 768 and 1440 px.
 
 ## 7. Phases and exit checks
 

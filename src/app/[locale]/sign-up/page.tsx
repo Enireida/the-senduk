@@ -6,4 +6,4 @@ import { GoogleButton } from '@/modules/identity/ui/google-button';
 import { SignUpForm } from '@/modules/identity/ui/forms';
 import { Narrow } from '@/shared/ui/narrow';
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations('Auth'))('signUp') });
-export default async function Page() { const t = await getTranslations('Auth'); if ((await currentUser()).identity) redirect({ href: '/account', locale: await getLocale() }); return <Narrow title={t('signUp')}><GoogleButton /><SignUpForm /></Narrow>; }
+export default async function Page() { const t = await getTranslations('Auth'); if ((await currentUser()).identity) redirect({ href: '/account', locale: await getLocale() }); return <Narrow title={t('signUp')} photo="tyl"><GoogleButton /><SignUpForm /></Narrow>; }

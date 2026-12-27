@@ -1,4 +1,4 @@
-# Marketplace for occasion wear in Albania
+# The Senduk: marketplace for occasion wear in Albania
 
 Phase 5 of 9 (orders and cash on delivery). Needs Node 24 and pnpm 11. Docker is not needed for local work.
 
@@ -14,5 +14,5 @@ The courier is MOCK: a staff member plays it on `/operacionet`. No parcel moves 
 To open the moderation and operations pages: `pnpm staff <username>` while `pnpm dev` is running.
 Try a whole order with three accounts: one sells, one buys, one is staff.
 To reset local data, stop the server and delete `.local/pg` and `.local/photos`.
-Seed pictures are drawn by `scripts/make-placeholders.ts` and belong to this project.
+Photo sources and licences: [docs/PHOTOS.md](docs/PHOTOS.md).
 Commands and rules: [CLAUDE.md](CLAUDE.md). Plan: [docs/PLAN.md](docs/PLAN.md).

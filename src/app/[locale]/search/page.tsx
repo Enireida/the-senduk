@@ -26,9 +26,9 @@ export default async function Page({ searchParams }: Props) {
       : !found.total ? <EmptyState title={search.q ? t('emptyFor', { q: search.q }) : t('empty')} text={t(countFilters(search) ? 'emptyFilters' : 'emptyWords')} action={<Link href={{ pathname: '/search', query: countFilters(search) ? toQuery(readSearch({ q: search.q })) : {} }} className={buttonClass('secondary')}>{t(countFilters(search) ? 'clear' : 'all')}</Link>} />
       : !found.items.length ? <EmptyState title={t('pastEnd')} text={t('pastEndText')} action={<Link href={page(1)} className={buttonClass('secondary')}>{t('firstPage')}</Link>} />
       : <div className="grid gap-10">{found.match === 'close' && <Notice tone="info">{t('notExact', { q: search.q })}</Notice>}
-        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3">{found.items.map((l, i) => <ListingCard key={l.id} listing={l} preload={i < 2} />)}</div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 md:grid-cols-3 xl:grid-cols-4">{found.items.map((l, i) => <ListingCard key={l.id} listing={l} preload={i < 2} />)}</div>
         {pages > 1 && <nav aria-label={t('pages')} className="flex items-center justify-between gap-4 border-t border-line pt-5">
-          <span className="min-w-28">{search.page > 1 && <Link href={page(search.page - 1)} rel="prev" className={buttonClass('secondary')}>{t('previous')}</Link>}</span><p className="text-center text-muted">{t('pageOf', { page: search.page, pages })}</p>
+          <span className="min-w-28">{search.page > 1 && <Link href={page(search.page - 1)} rel="prev" className={buttonClass('secondary')}>{t('previous')}</Link>}</span><p className="text-center font-type">{t('pageOf', { page: search.page, pages })}</p>
           <span className="min-w-28 text-right">{search.page < pages && <Link href={page(search.page + 1)} rel="next" className={buttonClass('secondary')}>{t('next')}</Link>}</span></nav>}</div>}
   </SearchView>;
 }

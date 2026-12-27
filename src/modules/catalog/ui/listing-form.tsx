@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/button';
 import { Choices } from '@/shared/ui/choices';
 import { Notice } from '@/shared/ui/feedback';
 import { SelectField, TextField } from '@/shared/ui/fields';
+import { Card } from '@/shared/ui/sheet';
 import type { FormOptions } from '../application/read-listings';
 import type { Photo } from '../application/photos';
 import { colours, type Condition, conditions, LIMITS, type ListingInput, needsDefectPhoto, parcelSizes } from '../domain/listing';
@@ -14,7 +15,7 @@ import { type ListingState, publishListingAction, saveListingAction } from './ac
 import { ColourDot } from './colour-dot';
 import { PhotoEditor } from './photo-editor';
 
-const Section = ({ title, children }: { title: string; children: ReactNode }) => <section className="grid gap-5"><h2 className="text-2xl">{title}</h2>{children}</section>;
+const Section = ({ title, children }: { title: string; children: ReactNode }) => <Card><section className="grid gap-5"><h2 className="text-2xl">{title}</h2>{children}</section></Card>;
 export function ListingForm({ id, live, initial, photos, options, minPrice }: { id: string; live: boolean; initial: ListingInput; photos: Photo[]; options: FormOptions; minPrice: string }) {
   const t = useTranslations('Sell'), te = useTranslations('ListingErrors'), tc = useTranslations('Listing'), form = useRef<HTMLFormElement>(null), timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [state, setState] = useState<ListingState>({ status: 'idle' }), [categoryId, setCategory] = useState(initial.categoryId ?? ''), [condition, setCondition] = useState(initial.condition), [pending, start] = useTransition(), [offline, setOffline] = useState(false);
@@ -37,8 +38,8 @@ export function ListingForm({ id, live, initial, photos, options, minPrice }: { 
     if (state.status === 'saved') setState({ status: 'idle' });
     if (!live) { clearTimeout(timer.current); timer.current = setTimeout(() => run(saveListingAction, true), 1000); }
   };
-  return <form ref={form} noValidate onChange={changed} onSubmit={e => { e.preventDefault(); run(live ? saveListingAction : publishListingAction); }} className="grid gap-12">
-    <PhotoEditor listingId={id} initial={photos} defectNeeded={needsDefectPhoto(condition)} error={err('photos')} />
+  return <form ref={form} noValidate onChange={changed} onSubmit={e => { e.preventDefault(); run(live ? saveListingAction : publishListingAction); }} className="grid gap-7">
+    <Card><PhotoEditor listingId={id} initial={photos} defectNeeded={needsDefectPhoto(condition)} error={err('photos')} /></Card>
     <Section title={t('what')}>
       <TextField name="title" label={t('titleLabel')} hint={t('titleHint')} maxLength={LIMITS.title} defaultValue={initial.title} error={err('title')} />
       <SelectField name="categoryId" label={t('category')} placeholder={t('choose')} options={options.categories.map(c => ({ value: c.id, label: c.name }))} defaultValue={initial.categoryId ?? ''} onChange={setCategory} error={err('categoryId')} />

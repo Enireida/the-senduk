@@ -9,6 +9,7 @@ import { ColourDot } from '@/modules/catalog/ui/colour-dot';
 import { Button } from '@/shared/ui/button';
 import { Choices } from '@/shared/ui/choices';
 import { SelectField, TextField } from '@/shared/ui/fields';
+import { TornSheet } from '@/shared/ui/sheet';
 import { ChevronIcon, CloseIcon, FilterIcon, SearchIcon } from '@/shared/ui/icons';
 import { countFilters, MAX_QUERY, rawQuery, readSearch, type Search, sorts, toQuery } from '../domain/filters';
 
@@ -47,23 +48,23 @@ export function SearchView({ search, options, count, prices, children }: Props) 
     <h1 className="sr-only">{t('title')}</h1>
     <form key={`q${version}`} role="search" action="" onSubmit={e => { e.preventDefault(); const q = new FormData(e.currentTarget).get('q'); go(readSearch({ ...toQuery(latest), q: String(q), sort: undefined })); }} className="flex gap-2">
       <label htmlFor="q" className="sr-only">{t('label')}</label>
-      <input id="q" name="q" type="search" enterKeyHint="search" autoComplete="off" maxLength={MAX_QUERY} defaultValue={search.q} placeholder={t('placeholder')} className="min-h-13 min-w-0 grow rounded-control border border-control bg-surface px-4 text-lg placeholder:text-muted" />
+      <input id="q" name="q" type="search" enterKeyHint="search" autoComplete="off" maxLength={MAX_QUERY} defaultValue={search.q} placeholder={t('placeholder')} className="min-h-13 min-w-0 grow rounded-control border-2 border-control bg-surface px-4 font-sans text-lg placeholder:text-muted" />
       <Button type="submit" aria-label={t('submit')}><SearchIcon /><span className="hidden sm:inline">{t('submit')}</span></Button>
     </form>
-    <div className="grid items-start gap-8 lg:grid-cols-[17rem_1fr] lg:gap-10">
-      <aside aria-label={t('filters')} className="hidden lg:block"><FilterForm key={`f${version}`} search={search} options={options} onChange={(form, name) => go(fromFilters(form, name))} /></aside>
+    <div className="grid items-start gap-8 lg:grid-cols-[18rem_1fr] lg:gap-10">
+      <aside aria-label={t('filters')} className="hidden lg:block"><TornSheet><FilterForm key={`f${version}`} search={search} options={options} onChange={(form, name) => go(fromFilters(form, name))} /></TornSheet></aside>
       <div className="grid min-w-0 gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p role="status" className="font-display text-xl font-bold">{pending ? t('working') : count}</p>
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <span className="grow lg:hidden"><Button look="secondary" wide onPress={() => setOpen(true)}><FilterIcon size={20} /><span className="whitespace-nowrap">{filters ? t('filtersN', { n: filters }) : t('filters')}</span></Button></span>
             <div className="relative grow"><label htmlFor="sort" className="sr-only">{t('sort')}</label>
-              <select key={`s${version}${search.sort}`} id="sort" defaultValue={search.sort} onChange={e => go({ ...latest, sort: e.target.value as Search['sort'] })} className="min-h-12 w-full appearance-none text-ellipsis rounded-control border border-control bg-surface py-2 pr-10 pl-3.5">{sorts.filter(s => s !== 'relevant' || search.q).map(s => <option key={s} value={s}>{t(`sorts.${s}`)}</option>)}</select>
+              <select key={`s${version}${search.sort}`} id="sort" defaultValue={search.sort} onChange={e => go({ ...latest, sort: e.target.value as Search['sort'] })} className="min-h-12 w-full appearance-none text-ellipsis rounded-control border-2 border-control bg-surface py-2 pr-10 pl-3.5">{sorts.filter(s => s !== 'relevant' || search.q).map(s => <option key={s} value={s}>{t(`sorts.${s}`)}</option>)}</select>
               <span className="pointer-events-none absolute inset-y-0 right-3 grid place-items-center"><ChevronIcon size={18} /></span></div>
           </div>
         </div>
         {chips.length > 0 && <ul aria-label={t('active')} className="flex flex-wrap items-center gap-2">
-          {chips.map(c => <li key={c.label}><Link href={c.href} scroll={false} aria-label={t('removeFilter', { name: c.label })} className="inline-flex min-h-11 items-center gap-2 bg-ink px-3 text-sm font-semibold text-paper">{c.label}<CloseIcon size={16} /></Link></li>)}
+          {chips.map(c => <li key={c.label}><Link href={c.href} scroll={false} aria-label={t('removeFilter', { name: c.label })} className="inline-flex min-h-11 items-center gap-2 rounded-control bg-ink px-3.5 text-sm font-medium text-surface">{c.label}<CloseIcon size={16} /></Link></li>)}
           <li><Link href={{ pathname: '/search', query: toQuery(clear) }} scroll={false} className="inline-flex min-h-11 items-center px-2 underline underline-offset-4">{t('clear')}</Link></li>
         </ul>}
         <div aria-busy={pending} className={pending ? 'opacity-50 transition-opacity' : 'transition-opacity'}>{children}</div>
@@ -90,10 +91,10 @@ function FilterForm({ search, options, onChange, onSubmit }: { search: Search; o
   return <form noValidate onChange={changed} onSubmit={e => { e.preventDefault(); clearTimeout(timer.current); (onSubmit ?? onChange)?.(e.currentTarget); }} className="grid gap-7">
     <SelectField name="category" label={t('category')} defaultValue={search.category ?? ''} onChange={setSlug} options={[{ value: '', label: t('allCategories') }, ...options.categories.map(c => ({ value: c.slug, label: c.name }))]} />
     {sizes.length > 0 && <Choices key={slug} type="checkbox" name="size" legend={t('size')} columns="grid-cols-3" defaultValue={slug === search.category ? search.sizes : []} options={sizes.map(s => ({ value: s.label, label: s.label }))} />}
-    <fieldset><legend className="mb-1.5 font-semibold">{t('price')}</legend><div className="grid grid-cols-2 gap-3"><TextField name="min" inputMode="numeric" maxLength={9} label={t('min')} defaultValue={String(search.min ?? '')} /><TextField name="max" inputMode="numeric" maxLength={9} label={t('max')} defaultValue={String(search.max ?? '')} /></div></fieldset>
+    <fieldset><legend className="mb-1.5 font-display text-lg">{t('price')}</legend><div className="grid grid-cols-2 gap-3"><TextField name="min" inputMode="numeric" maxLength={9} label={t('min')} defaultValue={String(search.min ?? '')} /><TextField name="max" inputMode="numeric" maxLength={9} label={t('max')} defaultValue={String(search.max ?? '')} /></div></fieldset>
     <SelectField name="city" label={t('city')} defaultValue={search.city ?? ''} options={[{ value: '', label: t('allCities') }, ...cities.map(c => ({ value: c, label: c }))]} />
-    <Choices type="checkbox" name="condition" legend={t('condition')} columns="" defaultValue={search.conditions} options={conditions.map(c => ({ value: c, label: tl(`condition.${c}`) }))} />
-    <Choices type="checkbox" name="colour" legend={t('colour')} columns="grid-cols-2 lg:grid-cols-1" defaultValue={search.colours} options={colours.map(c => ({ value: c, label: tl(`colour.${c}`), mark: <ColourDot colour={c} /> }))} />
+    <Choices type="checkbox" name="condition" legend={t('condition')} columns="" plain defaultValue={search.conditions} options={conditions.map(c => ({ value: c, label: tl(`condition.${c}`) }))} />
+    <Choices type="checkbox" name="colour" legend={t('colour')} columns="grid-cols-1" plain defaultValue={search.colours} options={colours.map(c => ({ value: c, label: tl(`colour.${c}`), mark: <ColourDot colour={c} /> }))} />
     {onSubmit && <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface p-4"><Button type="submit" wide>{t('show')}</Button></div>}
   </form>;
 }
