@@ -7,6 +7,7 @@ Work one phase at a time and stop for the founder's review after each.
 - `pnpm dev`: the one local command. Starts PostgreSQL 17 (`.local/pg`), migrates, seeds, runs Next.js on :3000
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `pnpm test:e2e` (needs the build)
 - `pnpm db:generate`: SQL migration from the schema. Commit it; never edit a migration that has shipped
+- `pnpm demo`: copies the public pages of the running `pnpm start:test` to `.local/demo-site` for GitHub Pages (`gh-pages` branch). See README
 - `pnpm staff <username>`: moderation and operations access for a local account, while `pnpm dev` runs
 - MOCK photo storage is `.local/photos`. `SHOTS=<folder> pnpm test:e2e` saves screenshots
 - MOCK sign-in stores accounts in the local database. MOCK SMS codes go to `.local/sms.log`
