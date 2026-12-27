@@ -8,4 +8,4 @@ const looks: Record<ButtonLook, string> = {
 };
 /** Shared by real buttons and by links that look like buttons. */
 export const buttonClass = (look: ButtonLook = 'primary', wide = false) =>
-  cx('inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control px-5 py-2.5 text-center font-semibold no-underline disabled:cursor-default disabled:opacity-60', looks[look], wide && 'w-full');
+  cx('inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control py-2.5 text-center font-semibold no-underline disabled:cursor-default disabled:opacity-60', look === 'quiet' ? 'px-1 -mx-1' : 'px-5', looks[look], wide && 'w-full');

@@ -67,3 +67,16 @@ Reservation 30 minutes; dispatch deadline 3 days for COD and 2 for card; fee rou
 - **Brand** is found by typing it, there is no brand filter: brand names are free text until someone approves a list.
 - **Measurements** (bust, waist, length) are not a filter yet. For occasion wear this may matter more than the label size.
 - **Search limit:** 240 pages a minute for one IP address. Mobile networks share addresses, so watch this after launch.
+
+## Left open by phase 4
+
+- **Our own values, to confirm:** an offer lasts 48 hours, cannot be under 50% of the price, and a bundle holds 10 items (`modules/offers/domain/offer.ts`).
+- **An accepted offer reserves nothing.** The item stays on sale at its public price until phase 5 connects it to an order, and the page says so. Phase 5 must decide how long the agreed price holds and what happens to other offers.
+- **No email, SMS or push.** Notifications exist only on the site. Email needs a provider, a sending domain and a choice per person (`notification_preferences` exists, no screen).
+- **New messages arrive by asking the server** every 8 seconds in a conversation and 20 in the list, only while the page is visible. Supabase Realtime can replace it once the project exists.
+- **Expired offers** are closed when either side opens a page, because there is no scheduler. An expired offer can never be accepted, but its notice is written only then.
+- **Contact details in chat** are delivered with a warning, while in a listing they block publishing. Does the founder want the same rule in both?
+- **Not built:** photos in chat, reporting a message or a person (phase 6), deleting a conversation, a list of blocked people (unblock from the profile or the conversation).
+- **Retention** of messages needs a period (Law 124/2024).
+- **Conversations** show the latest 200 messages, the lists the latest 100 rows. There is no paging yet.
+- **Follows and favourites** still have tables and no screens.

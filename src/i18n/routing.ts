@@ -4,7 +4,7 @@ export const routing = defineRouting({
   pathnames: {
     '/': '/', '/design': '/design',
     '/sign-in': { sq: '/hyr' }, '/sign-up': { sq: '/regjistrohu' }, '/welcome': { sq: '/mire-se-erdhe' }, '/account': { sq: '/llogaria' },
-    '/search': { sq: '/kerko' }, '/sell': { sq: '/shit' }, '/sell/[id]': { sq: '/shit/[id]' }, '/item/[id]': { sq: '/artikulli/[id]' }, '/member/[username]': { sq: '/profili/[username]' }, '/moderation': { sq: '/moderimi' }, '/inbox': { sq: '/mesazhe' }
+    '/search': { sq: '/kerko' }, '/sell': { sq: '/shit' }, '/sell/[id]': { sq: '/shit/[id]' }, '/item/[id]': { sq: '/artikulli/[id]' }, '/member/[username]': { sq: '/profili/[username]' }, '/moderation': { sq: '/moderimi' }, '/inbox': { sq: '/mesazhe' }, '/inbox/[id]': { sq: '/mesazhe/[id]' }, '/notifications': { sq: '/njoftimet' }, '/bundle/[username]': { sq: '/paketa/[username]' }
   }
 });
 export type Locale = (typeof routing.locales)[number];

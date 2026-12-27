@@ -81,7 +81,7 @@ UUID keys, UTC timestamps, foreign keys everywhere. Main tables from the brief, 
 |---|---|---|
 | Identity | users, profiles, addresses, verifications, follows, blocks, consents | unique username and verified phone; phone kept out of `profiles` so it cannot leak with public data |
 | Catalogue | categories, category_attributes, brands, sizes, listings, listing_photos, favourites, saved_searches | listing status draft / active / reserved / sold / hidden / removed; price check from settings; defect photo rule enforced on publish |
-| Deals | conversations, messages, offers, bundles, bundle_items | one conversation per listing and buyer; one open offer per buyer and listing |
+| Deals | conversations, messages, offers, offer_items, bundles, bundle_items | one conversation per listing and buyer; one open offer per buyer and listing |
 | Orders | orders, order_items, order_events | one seller per order; fees and address snapshotted; **partial unique index on `order_items.listing_id` where active** as the last guard against double sale |
 | Money | payments, payment_events, ledger_accounts, ledger_transactions, ledger_entries, payouts | unique provider event ID; `UPDATE` and `DELETE` revoked on the ledger; deferred trigger checks each transaction sums to zero |
 | Shipping | shipments, shipment_events, courier_settlements, settlement_rows, shipping_zones, shipping_rates | unique settlement file hash; rows matched, mismatched or unknown |

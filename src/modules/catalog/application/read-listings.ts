@@ -17,7 +17,7 @@ export const myListings = (db: Database, userId: string) => asUser(db, userId, t
 
 export const getProfile = (db: Database, viewerId: string | null, username: string) => asUser(db, viewerId, async tx => {
   const [p] = await tx.select().from(profiles).where(eq(profiles.username, username.toLowerCase()));
-  return p ? { username: p.username, city: p.city, bio: p.bio, since: p.createdAt, items: await cards(tx, and(eq(listings.sellerId, p.userId), inArray(listings.status, ['active', 'reserved', 'sold'])), 60) } : null;
+  return p ? { id: p.userId, username: p.username, city: p.city, bio: p.bio, since: p.createdAt, items: await cards(tx, and(eq(listings.sellerId, p.userId), inArray(listings.status, ['active', 'reserved', 'sold'])), 60) } : null;
 });
 
 /** Row-level security decides who may see it: everyone when public, only the seller otherwise. */

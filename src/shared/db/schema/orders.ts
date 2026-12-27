@@ -36,7 +36,12 @@ export const offers = pgTable('offers', {
   amount: amount('amount').notNull(), currency: text('currency').notNull().default('ALL'),
   status: offerStatus('status').notNull().default('open'),
   expiresAt: at('expires_at').notNull(), createdAt: createdAt()
-}, t => [uniqueIndex('offers_one_open').on(t.listingId, t.buyerId).where(sql`${t.status} = 'open'`), check('offers_positive', sql`${t.amount} > 0`)]);
+}, t => [uniqueIndex('offers_one_open').on(t.listingId, t.buyerId).where(sql`${t.status} = 'open'`), index('offers_due_idx').on(t.expiresAt).where(sql`${t.status} = 'open'`), check('offers_positive', sql`${t.amount} > 0`)]);
+
+/** The items of an offer for several things at once. Empty for an offer on a single item. */
+export const offerItems = pgTable('offer_items', {
+  offerId: uuid('offer_id').notNull().references(() => offers.id, { onDelete: 'cascade' }), listingId: uuid('listing_id').notNull().references(() => listings.id)
+}, t => [primaryKey({ columns: [t.offerId, t.listingId] })]);
 
 export const bundles = pgTable('bundles', {
   id: id(), buyerId: uuid('buyer_id').notNull().references(() => users.id), sellerId: uuid('seller_id').notNull().references(() => users.id), createdAt: createdAt()

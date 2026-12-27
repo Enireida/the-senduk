@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { asUser, type Database, type Tx } from '@/shared/db/client';
 import { auditLog, listingPhotos, listings, moderationActions, profiles, reports, users } from '@/shared/db/schema';
+import { notify } from '@/modules/notifications/application/notifications';
 import type { Reason } from '../domain/reasons';
 
 export const reportListing = (db: Database, reporterId: string, listingId: string, reason: Reason, details: string): Promise<'reported' | 'not_found'> => asUser(db, reporterId, async tx => {
@@ -48,5 +49,6 @@ export const decide = (db: Database, staffId: string, listingId: string, decisio
   await tx.update(reports).set({ handledAt: new Date() }).where(and(eq(reports.listingId, listingId), isNull(reports.handledAt)));
   await tx.insert(moderationActions).values({ actorId: staffId, listingId, action: decision.kind, reason });
   await tx.insert(auditLog).values({ actorId: staffId, action: `listing.${decision.kind}`, targetType: 'listing', targetId: listingId, details: { reason, from: l.status } });
+  if (decision.kind !== 'dismiss') await notify(tx, l.sellerId, decision.kind === 'remove' ? 'item_removed' : 'item_restored', { title: l.title });
   return 'done';
 });

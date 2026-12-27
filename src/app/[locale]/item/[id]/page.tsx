@@ -7,8 +7,12 @@ import { getListing } from '@/modules/catalog/application/read-listings';
 import { type Colour, isUuid } from '@/modules/catalog/domain/listing';
 import { ColourDot } from '@/modules/catalog/ui/colour-dot';
 import { Photo } from '@/modules/catalog/ui/photo';
+import { minPrice } from '@/modules/catalog/application/manage-listing';
 import { currentUser } from '@/modules/identity';
 import { ReportForm } from '@/modules/moderation/ui/forms';
+import { dealState } from '@/modules/messaging/application/conversations';
+import { feeRules, isBundled } from '@/modules/offers/application/bundles';
+import { DealPanel } from '@/modules/offers/ui/deal-panel';
 import { systemDb } from '@/shared/db/server';
 import { formatMoney, lek } from '@/shared/money';
 import { ChestOpening } from '@/shared/ui/brand-marks';
@@ -22,6 +26,7 @@ export default async function Page({ params, searchParams }: Props) {
   const found = await load((await params).id), t = await getTranslations('Item'), tl = await getTranslations('Listing'), tr = await getTranslations('Report'), locale = await getLocale(), date = await getFormatter();
   if (!found) notFound();
   const { l, seller, photos, own } = found, { member } = await currentUser(), fresh = own && l.status === 'active' && (await searchParams).new === '1', cityLine = l.city ?? '';
+  const deal = member && !own ? await dealState(systemDb(), member.id, l.id, l.sellerId) : null;
   const facts: [string, React.ReactNode][] = [[t('size'), found.size], [t('condition'), l.condition && tl(`condition.${l.condition}`)], [t('brand'), found.brand], [t('material'), l.material], [t('category'), found.category && (locale === 'sq' ? found.category.nameSq : found.category.nameEn)],
     [t('colours'), l.colours.length > 0 && <span className="flex flex-wrap gap-x-4 gap-y-1">{(l.colours as Colour[]).map(c => <span key={c} className="flex items-center gap-2"><ColourDot colour={c} />{tl(`colour.${c}`)}</span>)}</span>], [t('from'), cityLine]];
   const sizes = found.attributes.filter(a => l.measurements[a.key]);
@@ -36,7 +41,7 @@ export default async function Page({ params, searchParams }: Props) {
           <h1 className="text-3xl lg:text-4xl">{l.title || tl('untitled')}</h1>{l.price !== null && <p className="font-display text-3xl font-extrabold">{formatMoney(lek(l.price), locale)}</p>}
           <p className="text-muted">{[found.size, l.condition && tl(`condition.${l.condition}`), cityLine].filter(Boolean).join(', ')}</p></div>
         {['draft', 'hidden', 'removed'].includes(l.status) && <Notice tone="info">{t('hiddenNote')}</Notice>}
-        {own ? ['draft', 'active', 'hidden'].includes(l.status) && <div><Link href={{ pathname: '/sell/[id]', params: { id: l.id } }} className={buttonClass('secondary')}>{t('edit')}</Link></div> : <Notice tone="info">{t('notReady')}</Notice>}
+        {own ? ['draft', 'active', 'hidden'].includes(l.status) && <div><Link href={{ pathname: '/sell/[id]', params: { id: l.id } }} className={buttonClass('secondary')}>{t('edit')}</Link></div> : <DealPanel listingId={l.id} price={l.price ?? 0} minimum={await minPrice(systemDb())} fee={await feeRules(systemDb())} status={l.status} member={!!member} conversationId={deal?.conversationId ?? null} closed={deal?.closed ?? false} bundled={member ? await isBundled(systemDb(), member.id, l.id) : false} seller={seller.username} />}
         {sizes.length > 0 && <section><h2 className="mb-3 text-xl">{t('measurements')}</h2><dl className="grid grid-cols-3 gap-3">{sizes.map(a => <div key={a.id} className="flex flex-col-reverse bg-surface p-3"><dt className="text-sm text-muted">{locale === 'sq' ? a.labelSq : a.labelEn}</dt><dd className="font-display text-xl font-bold">{t('cm', { n: l.measurements[a.key]! })}</dd></div>)}</dl></section>}
         <p className="max-w-prose break-words whitespace-pre-line">{l.description}</p>
         <section><h2 className="mb-2 text-xl">{t('details')}</h2><dl>{facts.filter(f => f[1]).map(([k, v]) => <div key={k} className="grid grid-cols-[9rem_1fr] gap-3 border-t border-line py-2.5"><dt className="text-muted">{k}</dt><dd className="min-w-0 break-words">{v}</dd></div>)}</dl></section>

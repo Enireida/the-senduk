@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { ListingCard } from '@/modules/catalog/ui/listing-card';
+import { OfferTag } from '@/modules/offers/ui/offer-tag';
 import { env } from '@/shared/config/env';
 import { ChestOpening, Logo, WovenBand } from '@/shared/ui/brand-marks';
 import { Button } from '@/shared/ui/button';
@@ -21,6 +22,7 @@ export default async function DesignPage() {
     <S title="Fushat"><div className="grid max-w-2xl gap-5 sm:grid-cols-2"><TextField label="Titulli" hint="Shkurt dhe saktë" /><TextField label="Çmimi" defaultValue="100" error="Çmimi më i ulët është 300 lekë." /><SelectField name="demo" label="Gjendja" placeholder="Zgjidh" options={[{ value: 'a', label: 'Shumë e mirë' }]} /><Checkbox name="demo2">Mund ta jap me takim</Checkbox></div></S>
     <S title="Zgjedhjet"><div className="max-w-2xl"><Choices name="demo3" legend="Madhësia e pakos" hint="Me një zgjedhje" defaultValue={['b']} options={[{ value: 'a', label: 'E vogël', text: 'Çantë, shall' }, { value: 'b', label: 'Mesatare', text: 'Fustan, kostum' }, { value: 'c', label: 'E madhe', text: 'Nusërore' }]} /></div></S>
     <S title="Mesazhet"><div className="grid max-w-xl gap-3"><Notice tone="success">Ndryshimet u ruajtën.</Notice><Notice tone="error">Kodi nuk është i saktë.</Notice><Notice tone="info">Paguan kur e merr në dorë.</Notice><div className="flex gap-3"><Tag>Çmimi u ul</Tag><Tag tone="ink">Shitur</Tag></div></div></S>
+    <S title="Oferta"><div className="grid max-w-3xl gap-4 sm:grid-cols-2"><OfferTag offer={{ amount: 5200, status: 'open', mine: false, items: [] }} note="Skadon më 29 dhjetor, 18:00"><Button>Pranoje</Button></OfferTag><OfferTag offer={{ amount: 5800, status: 'accepted', mine: true, items: ['Fustan i gjatë', 'Shall mëndafshi'] }} /><OfferTag offer={{ amount: 5000, status: 'declined', mine: true, items: [] }} /></div></S>
     <S title="Artikulli në çdo gjendje"><div className="grid grid-cols-2 gap-4 lg:grid-cols-4"><ListingCard listing={card} /><ListingCard listing={{ ...card, status: 'reserved' }} /><ListingCard listing={{ ...card, status: 'sold' }} /><CardSkeleton /></div></S>
     <S title="Ikonat"><div className="flex gap-6"><HomeIcon /><SearchIcon /><SellIcon /><InboxIcon /><PersonIcon /></div></S>
     <S title="Sënduku hapet"><ChestOpening label="Sënduku u hap" /></S>

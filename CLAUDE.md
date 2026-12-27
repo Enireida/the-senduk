@@ -17,6 +17,9 @@ Work one phase at a time and stop for the founder's review after each.
 - Listing status changes only in `catalog/application/manage-listing.ts` and `moderation/application/moderation.ts`; members have no database right to the column
 - Every uploaded photo goes through `processPhoto` (re-encoded, metadata gone) and is served by `/api/photos`, which checks who may see it
 - Search: `modules/search`. The address bar is the only state (`readSearch` / `toQuery`). Text columns are filled by a trigger; words are folded and cut the same way in `domain/words.ts` and in SQL `search_fold`. IDs come from two owner functions, rows are read under RLS
+- Deals: rules in `offers/domain/offer.ts`. Members can only read offers; `offers/application/offers.ts` writes them as system code and checks the person itself. Lock items first (by ID), then the offer
+- Blocks are checked by triggers too (`drizzle/0008_deal_rules.sql`). `are_blocked` answers yes or no and never says who blocked whom
+- Every notification is written with `notify()` in the transaction of its event, as a type plus data; the text comes from `messages/*.json`
 - Money is integer lek through `@/shared/money`. Parse every input with Zod
 - All visible text is in `messages/sq.json` and `en.json`. Albanian first, informal "ti". No brand name in texts
 - Colours only through tokens in `globals.css`. New component: add it to `/design` and check 360, 768 and 1440 px
