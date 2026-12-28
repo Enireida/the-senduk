@@ -9,6 +9,7 @@ pnpm dev
 
 Open http://localhost:3000. Component gallery: http://localhost:3000/design (local and test only).
 Sign-in and SMS are MOCK locally; codes are written to `.local/sms.log` and password links to `.local/mail.log`.
+`pnpm view` is the fast way to look around: same data, but code changes need a restart. Stop `pnpm dev` first.
 `pnpm dev` starts empty and keeps what you add. Demo items exist only in the test site; `pnpm demo:clear` takes old ones out of a local database.
 Uploaded photos are MOCK storage: files in `.local/photos`.
 The courier is MOCK: a staff member plays it on `/operacionet`. No parcel moves and no money changes hands.

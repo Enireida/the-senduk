@@ -9,6 +9,7 @@
   "packageManager": "pnpm@11.3.0",
   "scripts": {
     "dev": "tsx scripts/local.ts",
+    "view": "tsx scripts/local.ts --fast",
     "build": "next build",
     "start": "next start",
     "start:test": "tsx scripts/local.ts --test",

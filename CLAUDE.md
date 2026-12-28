@@ -5,6 +5,7 @@ Work one phase at a time and stop for the founder's review after each.
 
 ## Commands
 - `pnpm dev`: the one local command. Starts PostgreSQL 17 (`.local/pg`), migrates, runs Next.js on :3000
+- `pnpm view`: same local data, production build, fast pages; code changes need a restart
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `pnpm test:e2e` (needs the build)
 - `pnpm db:generate`: SQL migration from the schema. Commit it; never edit a migration that has shipped
 - `pnpm demo`: copies the public pages of the running `pnpm start:test --empty` to `.local/demo-site` for GitHub Pages (`gh-pages` branch). See README
